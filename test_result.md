@@ -115,7 +115,7 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "Root endpoint /api/ successfully added and responding with health status. API is accessible at https://poolchamp.preview.emergentagent.com/api/"
+          comment: "Root endpoint /api/ successfully added and responding with health status. API is accessible at https://cuemaster.preview.emergentagent.com/api/"
 
   - task: "User Registration System"
     implemented: true

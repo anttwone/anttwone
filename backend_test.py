@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 # Configuration
-BASE_URL = "https://poolchamp.preview.emergentagent.com/api"
+BASE_URL = "https://cuemaster.preview.emergentagent.com/api"
 TEST_USER_EMAIL = "testuser@moneyballpool.com"
 TEST_USER_PASSWORD = "SecurePass123!"
 TEST_USERNAME = "poolchamp_tester"
