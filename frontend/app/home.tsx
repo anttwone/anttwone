@@ -47,14 +47,19 @@ export default function HomeScreen() {
         return;
       }
 
-      const response = await axios.get(`${API_BASE_URL}/api/auth/me`, {
+      const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/me` : '/api/auth/me';
+      console.log('Fetching user data from:', apiUrl);
+      
+      const response = await axios.get(apiUrl, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
       setUser(response.data);
     } catch (error: any) {
       console.error('Error fetching user data:', error);
-      if (error.response?.status === 401) {
+      
+      // If it's a network error or 401, redirect to auth
+      if (!error.response || error.response?.status === 401) {
         await AsyncStorage.removeItem('authToken');
         router.replace('/auth');
       }
