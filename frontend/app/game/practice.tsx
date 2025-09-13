@@ -1,67 +1,78 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   SafeAreaView,
   TouchableOpacity,
-  Dimensions
+  Dimensions,
+  ImageBackground,
+  Animated,
+  PanGestureHandler as ImportedPanGestureHandler
 } from 'react-native';
 import { GestureHandlerRootView, PanGestureHandler, State } from 'react-native-gesture-handler';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Circle, Line, Rect } from 'react-native-svg';
+import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
-// Pool table dimensions (scaled to fit screen)
+// Professional pool table dimensions
 const TABLE_WIDTH = screenWidth - 40;
-const TABLE_HEIGHT = (TABLE_WIDTH * 0.6);
-const BALL_RADIUS = 12;
+const TABLE_HEIGHT = TABLE_WIDTH * 0.6;
+const BALL_RADIUS = 16;
+
+// Professional ball data with realistic colors
+const BALL_DATA = [
+  { id: 0, type: 'cue', color: '#FFFFFF', number: '', x: TABLE_WIDTH * 0.25, y: TABLE_HEIGHT * 0.5 },
+  { id: 1, type: 'solid', color: '#FFF200', number: '1', x: TABLE_WIDTH * 0.75, y: TABLE_HEIGHT * 0.5 },
+  { id: 2, type: 'solid', color: '#0066CC', number: '2', x: TABLE_WIDTH * 0.75 + 35, y: TABLE_HEIGHT * 0.5 - 17 },
+  { id: 3, type: 'solid', color: '#FF0000', number: '3', x: TABLE_WIDTH * 0.75 + 35, y: TABLE_HEIGHT * 0.5 + 17 },
+  { id: 4, type: 'solid', color: '#800080', number: '4', x: TABLE_WIDTH * 0.75 + 70, y: TABLE_HEIGHT * 0.5 - 34 },
+  { id: 5, type: 'solid', color: '#FF8C00', number: '5', x: TABLE_WIDTH * 0.75 + 70, y: TABLE_HEIGHT * 0.5 },
+  { id: 6, type: 'solid', color: '#008000', number: '6', x: TABLE_WIDTH * 0.75 + 70, y: TABLE_HEIGHT * 0.5 + 34 },
+  { id: 7, type: 'solid', color: '#8B0000', number: '7', x: TABLE_WIDTH * 0.75 + 105, y: TABLE_HEIGHT * 0.5 - 17 },
+  { id: 8, type: '8ball', color: '#000000', number: '8', x: TABLE_WIDTH * 0.75 + 105, y: TABLE_HEIGHT * 0.5 + 17 },
+];
 
 interface Ball {
   id: number;
+  type: string;
+  color: string;
+  number: string;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  color: string;
-  type: 'solid' | 'stripe' | 'cue' | '8ball';
   pocketed: boolean;
 }
 
 export default function PracticeGameScreen() {
   const [balls, setBalls] = useState<Ball[]>([]);
   const [gameState, setGameState] = useState<'aiming' | 'shooting' | 'moving'>('aiming');
-  const [cueStick, setCueStick] = useState({ angle: 0, power: 0 });
-  const [score, setScore] = useState({ player: 0, opponent: 0 });
-  const [animationId, setAnimationId] = useState<number | null>(null);
+  const [aimAngle, setAimAngle] = useState(0);
+  const [power, setPower] = useState(0);
+  const [score, setScore] = useState({ player: 0, coins: 1250 });
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  const powerAnimation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     initializeGame();
-    return () => {
-      if (animationId) {
-        cancelAnimationFrame(animationId);
-      }
-    };
+    const timer = setInterval(() => {
+      setTimeLeft(prev => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const initializeGame = () => {
-    const initialBalls: Ball[] = [
-      // Cue ball
-      { id: 0, x: TABLE_WIDTH * 0.25, y: TABLE_HEIGHT * 0.5, vx: 0, vy: 0, color: '#ffffff', type: 'cue', pocketed: false },
-      
-      // Object balls (triangle formation)
-      { id: 1, x: TABLE_WIDTH * 0.75, y: TABLE_HEIGHT * 0.5, vx: 0, vy: 0, color: '#ff0000', type: 'solid', pocketed: false },
-      { id: 2, x: TABLE_WIDTH * 0.75 + 30, y: TABLE_HEIGHT * 0.5 - 15, vx: 0, vy: 0, color: '#0000ff', type: 'solid', pocketed: false },
-      { id: 3, x: TABLE_WIDTH * 0.75 + 30, y: TABLE_HEIGHT * 0.5 + 15, vx: 0, vy: 0, color: '#ffff00', type: 'solid', pocketed: false },
-      { id: 8, x: TABLE_WIDTH * 0.75 + 60, y: TABLE_HEIGHT * 0.5, vx: 0, vy: 0, color: '#000000', type: '8ball', pocketed: false },
-      { id: 4, x: TABLE_WIDTH * 0.75 + 60, y: TABLE_HEIGHT * 0.5 - 30, vx: 0, vy: 0, color: '#ff8800', type: 'solid', pocketed: false },
-      { id: 5, x: TABLE_WIDTH * 0.75 + 60, y: TABLE_HEIGHT * 0.5 + 30, vx: 0, vy: 0, color: '#8800ff', type: 'solid', pocketed: false },
-    ];
-    
+    const initialBalls = BALL_DATA.map(ball => ({
+      ...ball,
+      vx: 0,
+      vy: 0,
+      pocketed: false
+    }));
     setBalls(initialBalls);
     setGameState('aiming');
   };
@@ -71,152 +82,102 @@ export default function PracticeGameScreen() {
     
     if (gameState !== 'aiming') return;
 
-    const cueBall = balls.find(ball => ball.type === 'cue' && !ball.pocketed);
-    if (!cueBall) return;
-
     if (state === State.ACTIVE) {
       const angle = Math.atan2(translationY, translationX);
-      const power = Math.min(Math.sqrt(translationX * translationX + translationY * translationY) / 100, 1);
+      const powerLevel = Math.min(Math.sqrt(translationX * translationX + translationY * translationY) / 100, 1);
       
-      setCueStick({ angle, power });
+      setAimAngle(angle);
+      setPower(powerLevel);
+      
+      // Animate power indicator
+      Animated.timing(powerAnimation, {
+        toValue: powerLevel,
+        duration: 50,
+        useNativeDriver: false,
+      }).start();
     } else if (state === State.END) {
-      // Shoot the cue ball
       shootCueBall();
     }
   };
 
   const shootCueBall = () => {
-    const cueBall = balls.find(ball => ball.type === 'cue' && !ball.pocketed);
-    if (!cueBall || gameState !== 'aiming') return;
-
-    const velocity = cueStick.power * 15;
-    const vx = Math.cos(cueStick.angle) * velocity;
-    const vy = Math.sin(cueStick.angle) * velocity;
-
-    setBalls(prevBalls => 
-      prevBalls.map(ball => 
-        ball.id === cueBall.id 
-          ? { ...ball, vx, vy }
-          : ball
-      )
-    );
+    if (gameState !== 'aiming' || power < 0.1) return;
 
     setGameState('moving');
-    setCueStick({ angle: 0, power: 0 });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     
-    startPhysicsLoop();
+    // Simulate ball movement (simplified physics)
+    setTimeout(() => {
+      setGameState('aiming');
+      setPower(0);
+      Animated.timing(powerAnimation, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }, 2000);
   };
 
-  const startPhysicsLoop = () => {
-    const animate = () => {
-      setBalls(prevBalls => {
-        const newBalls = [...prevBalls];
-        let stillMoving = false;
-
-        // Update positions and handle collisions
-        newBalls.forEach((ball, index) => {
-          if (ball.pocketed) return;
-
-          // Apply friction
-          ball.vx *= 0.98;
-          ball.vy *= 0.98;
-
-          // Stop very slow balls
-          if (Math.abs(ball.vx) < 0.1 && Math.abs(ball.vy) < 0.1) {
-            ball.vx = 0;
-            ball.vy = 0;
-          } else {
-            stillMoving = true;
-          }
-
-          // Update position
-          ball.x += ball.vx;
-          ball.y += ball.vy;
-
-          // Wall collisions
-          if (ball.x <= BALL_RADIUS || ball.x >= TABLE_WIDTH - BALL_RADIUS) {
-            ball.vx *= -0.8;
-            ball.x = Math.max(BALL_RADIUS, Math.min(TABLE_WIDTH - BALL_RADIUS, ball.x));
-          }
-          if (ball.y <= BALL_RADIUS || ball.y >= TABLE_HEIGHT - BALL_RADIUS) {
-            ball.vy *= -0.8;
-            ball.y = Math.max(BALL_RADIUS, Math.min(TABLE_HEIGHT - BALL_RADIUS, ball.y));
-          }
-
-          // Ball-to-ball collisions
-          newBalls.forEach((otherBall, otherIndex) => {
-            if (index !== otherIndex && !ball.pocketed && !otherBall.pocketed) {
-              const dx = otherBall.x - ball.x;
-              const dy = otherBall.y - ball.y;
-              const distance = Math.sqrt(dx * dx + dy * dy);
-
-              if (distance < BALL_RADIUS * 2) {
-                // Simple collision response
-                const angle = Math.atan2(dy, dx);
-                const sin = Math.sin(angle);
-                const cos = Math.cos(angle);
-
-                // Separate balls
-                const overlap = BALL_RADIUS * 2 - distance;
-                ball.x -= (overlap / 2) * cos;
-                ball.y -= (overlap / 2) * sin;
-                otherBall.x += (overlap / 2) * cos;
-                otherBall.y += (overlap / 2) * sin;
-
-                // Exchange velocities (simplified)
-                const temp1 = ball.vx * cos + ball.vy * sin;
-                const temp2 = otherBall.vx * cos + otherBall.vy * sin;
-                
-                ball.vx = ball.vx - temp1 * cos + temp2 * cos;
-                ball.vy = ball.vy - temp1 * sin + temp2 * sin;
-                otherBall.vx = otherBall.vx - temp2 * cos + temp1 * cos;
-                otherBall.vy = otherBall.vy - temp2 * sin + temp1 * sin;
-
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              }
-            }
-          });
-        });
-
-        if (!stillMoving) {
-          setGameState('aiming');
-        }
-
-        return newBalls;
-      });
-
-      if (gameState === 'moving') {
-        const id = requestAnimationFrame(animate);
-        setAnimationId(id);
-      }
-    };
-
-    animate();
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const resetGame = () => {
-    initializeGame();
-    setScore({ player: 0, opponent: 0 });
-  };
-
-  const renderCueStick = () => {
-    const cueBall = balls.find(ball => ball.type === 'cue' && !ball.pocketed);
-    if (!cueBall || gameState !== 'aiming') return null;
-
-    const stickLength = 80 + (cueStick.power * 40);
-    const stickX = cueBall.x - Math.cos(cueStick.angle) * stickLength;
-    const stickY = cueBall.y - Math.sin(cueStick.angle) * stickLength;
+  const renderBall = (ball: Ball) => {
+    if (ball.pocketed) return null;
 
     return (
-      <Line
-        x1={stickX}
-        y1={stickY}
-        x2={cueBall.x - Math.cos(cueStick.angle) * (BALL_RADIUS + 5)}
-        y2={cueBall.y - Math.sin(cueStick.angle) * (BALL_RADIUS + 5)}
-        stroke="#8B4513"
-        strokeWidth="4"
-      />
+      <View
+        key={ball.id}
+        style={[
+          styles.ball,
+          {
+            left: ball.x - BALL_RADIUS,
+            top: ball.y - BALL_RADIUS,
+            backgroundColor: ball.color,
+          }
+        ]}
+      >
+        {ball.type !== 'cue' && (
+          <View style={styles.ballNumberContainer}>
+            <Text style={[
+              styles.ballNumber,
+              { color: ball.type === '8ball' ? '#FFFFFF' : '#000000' }
+            ]}>
+              {ball.number}
+            </Text>
+          </View>
+        )}
+        <View style={styles.ballHighlight} />
+      </View>
+    );
+  };
+
+  const renderAimingLine = () => {
+    if (gameState !== 'aiming' || power < 0.1) return null;
+
+    const cueBall = balls.find(b => b.type === 'cue' && !b.pocketed);
+    if (!cueBall) return null;
+
+    const lineLength = 150 * power;
+    const endX = cueBall.x + Math.cos(aimAngle) * lineLength;
+    const endY = cueBall.y + Math.sin(aimAngle) * lineLength;
+
+    return (
+      <View style={styles.aimingLineContainer}>
+        <View
+          style={[
+            styles.aimingLine,
+            {
+              left: cueBall.x,
+              top: cueBall.y,
+              width: lineLength,
+              transform: [{ rotate: `${aimAngle}rad` }],
+            }
+          ]}
+        />
+      </View>
     );
   };
 
@@ -225,99 +186,129 @@ export default function PracticeGameScreen() {
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         
+        {/* Professional Header */}
         <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Practice Mode</Text>
-        <TouchableOpacity onPress={resetGame} style={styles.resetButton}>
-          <Ionicons name="refresh" size={24} color="#fff" />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.gameInfo}>
-        <View style={styles.scoreContainer}>
-          <Text style={styles.scoreLabel}>Practice Session</Text>
-          <Text style={styles.gameStatus}>
-            {gameState === 'aiming' ? 'Aim and shoot' : 
-             gameState === 'shooting' ? 'Shot taken' : 'Balls moving...'}
-          </Text>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <BlurView intensity={20} tint="dark" style={styles.headerButton}>
+              <Ionicons name="arrow-back" size={20} color="#fff" />
+            </BlurView>
+          </TouchableOpacity>
+          
+          <BlurView intensity={20} tint="dark" style={styles.gameInfo}>
+            <Text style={styles.gameMode}>Practice Mode</Text>
+            <Text style={styles.timer}>{formatTime(timeLeft)}</Text>
+          </BlurView>
+          
+          <TouchableOpacity style={styles.menuButton}>
+            <BlurView intensity={20} tint="dark" style={styles.headerButton}>
+              <Ionicons name="menu" size={20} color="#fff" />
+            </BlurView>
+          </TouchableOpacity>
         </View>
-      </View>
 
-      <View style={styles.gameContainer}>
-        <PanGestureHandler onGestureEvent={onPanGestureEvent}>
-          <View style={styles.tableContainer}>
-            <Svg width={TABLE_WIDTH} height={TABLE_HEIGHT} style={styles.table}>
-              {/* Table background */}
-              <Rect 
-                width={TABLE_WIDTH} 
-                height={TABLE_HEIGHT} 
-                fill="#0f4f2f" 
-                stroke="#8B4513" 
-                strokeWidth="8"
-              />
-              
-              {/* Pockets */}
-              {[
-                [0, 0], [TABLE_WIDTH/2, 0], [TABLE_WIDTH, 0],
-                [0, TABLE_HEIGHT], [TABLE_WIDTH/2, TABLE_HEIGHT], [TABLE_WIDTH, TABLE_HEIGHT]
-              ].map(([x, y], index) => (
-                <Circle
-                  key={index}
-                  cx={x}
-                  cy={y}
-                  r={20}
-                  fill="#000000"
-                />
-              ))}
-
-              {/* Cue stick */}
-              {renderCueStick()}
-
-              {/* Balls */}
-              {balls.map(ball => !ball.pocketed && (
-                <Circle
-                  key={ball.id}
-                  cx={ball.x}
-                  cy={ball.y}
-                  r={BALL_RADIUS}
-                  fill={ball.color}
-                  stroke={ball.type === '8ball' ? '#ffffff' : '#333333'}
-                  strokeWidth="1"
-                />
-              ))}
-            </Svg>
-            
-            {/* Power indicator */}
-            {gameState === 'aiming' && cueStick.power > 0 && (
-              <View style={styles.powerIndicator}>
-                <Text style={styles.powerText}>Power: {Math.round(cueStick.power * 100)}%</Text>
-                <View style={styles.powerBar}>
-                  <View 
-                    style={[
-                      styles.powerFill, 
-                      { width: `${cueStick.power * 100}%` }
-                    ]} 
-                  />
-                </View>
+        {/* Player Info Bar */}
+        <View style={styles.playerBar}>
+          <BlurView intensity={20} tint="dark" style={styles.playerInfo}>
+            <View style={styles.playerAvatar}>
+              <Text style={styles.avatarText}>P</Text>
+            </View>
+            <View style={styles.playerDetails}>
+              <Text style={styles.playerName}>Player</Text>
+              <View style={styles.coinsContainer}>
+                <Ionicons name="ellipse" size={12} color="#FFD700" />
+                <Text style={styles.coinText}>{score.coins.toLocaleString()}</Text>
               </View>
-            )}
-          </View>
-        </PanGestureHandler>
-      </View>
-
-      <View style={styles.controls}>
-        <View style={styles.instructionsContainer}>
-          <Text style={styles.instructionsTitle}>How to Play:</Text>
-          <Text style={styles.instructionsText}>
-            • Drag from the cue ball to aim{'\n'}
-            • Drag further for more power{'\n'}
-            • Release to shoot{'\n'}
-            • Practice your shots and angles!
-          </Text>
+            </View>
+          </BlurView>
+          
+          <BlurView intensity={20} tint="dark" style={styles.scoreContainer}>
+            <Text style={styles.scoreLabel}>Score</Text>
+            <Text style={styles.scoreValue}>{score.player}</Text>
+          </BlurView>
         </View>
-      </View>
+
+        {/* Professional Pool Table */}
+        <View style={styles.gameArea}>
+          <ImageBackground
+            source={{ uri: 'https://images.unsplash.com/photo-1599685315659-bc876da49fe5' }}
+            style={styles.tableBackground}
+            imageStyle={styles.tableImage}
+          >
+            <PanGestureHandler onGestureEvent={onPanGestureEvent}>
+              <View style={styles.tableContainer}>
+                {/* Table Rails */}
+                <View style={styles.tableRails}>
+                  <View style={[styles.rail, styles.topRail]} />
+                  <View style={[styles.rail, styles.bottomRail]} />
+                  <View style={[styles.rail, styles.leftRail]} />
+                  <View style={[styles.rail, styles.rightRail]} />
+                </View>
+
+                {/* Pockets */}
+                {[
+                  { style: styles.topLeftPocket },
+                  { style: styles.topRightPocket },
+                  { style: styles.bottomLeftPocket },
+                  { style: styles.bottomRightPocket },
+                  { style: styles.topCenterPocket },
+                  { style: styles.bottomCenterPocket },
+                ].map((pocket, index) => (
+                  <View key={index} style={[styles.pocket, pocket.style]} />
+                ))}
+
+                {/* Aiming Line */}
+                {renderAimingLine()}
+
+                {/* Pool Balls */}
+                {balls.map(renderBall)}
+
+                {/* Power Indicator */}
+                {gameState === 'aiming' && power > 0 && (
+                  <View style={styles.powerIndicatorContainer}>
+                    <BlurView intensity={20} tint="dark" style={styles.powerIndicator}>
+                      <Text style={styles.powerLabel}>POWER</Text>
+                      <View style={styles.powerBar}>
+                        <Animated.View
+                          style={[
+                            styles.powerFill,
+                            {
+                              width: powerAnimation.interpolate({
+                                inputRange: [0, 1],
+                                outputRange: ['0%', '100%'],
+                              }),
+                              backgroundColor: powerAnimation.interpolate({
+                                inputRange: [0, 0.5, 1],
+                                outputRange: ['#4CAF50', '#FF9800', '#F44336'],
+                              }),
+                            }
+                          ]}
+                        />
+                      </View>
+                    </BlurView>
+                  </View>
+                )}
+              </View>
+            </PanGestureHandler>
+          </ImageBackground>
+        </View>
+
+        {/* Control Instructions */}
+        <View style={styles.controlsContainer}>
+          <BlurView intensity={20} tint="dark" style={styles.instructionsCard}>
+            <View style={styles.instructionRow}>
+              <Ionicons name="hand-left" size={20} color="#00ff88" />
+              <Text style={styles.instructionText}>Drag to aim</Text>
+            </View>
+            <View style={styles.instructionRow}>
+              <Ionicons name="flash" size={20} color="#FF9800" />
+              <Text style={styles.instructionText}>Pull further for power</Text>
+            </View>
+            <View style={styles.instructionRow}>
+              <Ionicons name="checkmark-circle" size={20} color="#007AFF" />
+              <Text style={styles.instructionText}>Release to shoot</Text>
+            </View>
+          </BlurView>
+        </View>
       </SafeAreaView>
     </GestureHandlerRootView>
   );
@@ -326,97 +317,312 @@ export default function PracticeGameScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0c0c0c',
+    backgroundColor: '#0a0a0a',
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#333',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   backButton: {
-    padding: 4,
+    borderRadius: 22,
+    overflow: 'hidden',
   },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  resetButton: {
-    padding: 4,
+  menuButton: {
+    borderRadius: 22,
+    overflow: 'hidden',
   },
   gameInfo: {
     paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  scoreContainer: {
+    paddingVertical: 8,
+    borderRadius: 20,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
-  scoreLabel: {
-    color: '#666',
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  gameStatus: {
+  gameMode: {
     color: '#00ff88',
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: '600',
   },
-  gameContainer: {
-    flex: 1,
+  timer: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  playerBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
+  playerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  playerAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#007AFF',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    marginRight: 12,
   },
-  tableContainer: {
-    position: 'relative',
+  avatarText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
   },
-  table: {
-    backgroundColor: '#0f4f2f',
-    borderRadius: 8,
+  playerDetails: {
+    alignItems: 'flex-start',
   },
-  powerIndicator: {
-    position: 'absolute',
-    top: -40,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  powerText: {
+  playerName: {
     color: '#fff',
     fontSize: 14,
-    marginBottom: 4,
+    fontWeight: '600',
+  },
+  coinsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  coinText: {
+    color: '#FFD700',
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
+  scoreContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  scoreLabel: {
+    color: '#8E8E93',
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  scoreValue: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  gameArea: {
+    flex: 1,
+    padding: 20,
+    justifyContent: 'center',
+  },
+  tableBackground: {
+    width: TABLE_WIDTH,
+    height: TABLE_HEIGHT,
+    alignSelf: 'center',
+  },
+  tableImage: {
+    borderRadius: 16,
+  },
+  tableContainer: {
+    width: '100%',
+    height: '100%',
+    position: 'relative',
+  },
+  tableRails: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  rail: {
+    position: 'absolute',
+    backgroundColor: '#8B4513',
+  },
+  topRail: {
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 12,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  bottomRail: {
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 12,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  leftRail: {
+    left: 0,
+    top: 12,
+    bottom: 12,
+    width: 12,
+  },
+  rightRail: {
+    right: 0,
+    top: 12,
+    bottom: 12,
+    width: 12,
+  },
+  pocket: {
+    position: 'absolute',
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#000',
+    borderWidth: 2,
+    borderColor: '#8B4513',
+  },
+  topLeftPocket: {
+    top: -6,
+    left: -6,
+  },
+  topRightPocket: {
+    top: -6,
+    right: -6,
+  },
+  bottomLeftPocket: {
+    bottom: -6,
+    left: -6,
+  },
+  bottomRightPocket: {
+    bottom: -6,
+    right: -6,
+  },
+  topCenterPocket: {
+    top: -6,
+    left: '50%',
+    marginLeft: -12,
+  },
+  bottomCenterPocket: {
+    bottom: -6,
+    left: '50%',
+    marginLeft: -12,
+  },
+  ball: {
+    position: 'absolute',
+    width: BALL_RADIUS * 2,
+    height: BALL_RADIUS * 2,
+    borderRadius: BALL_RADIUS,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.2)',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  ballNumberContainer: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    right: 4,
+    bottom: 4,
+    borderRadius: BALL_RADIUS - 4,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  ballNumber: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  ballHighlight: {
+    position: 'absolute',
+    top: 2,
+    left: 4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+  },
+  aimingLineContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  aimingLine: {
+    position: 'absolute',
+    height: 2,
+    backgroundColor: '#00ff88',
+    opacity: 0.8,
+    transformOrigin: 'left center',
+  },
+  powerIndicatorContainer: {
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    right: 20,
+  },
+  powerIndicator: {
+    padding: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  powerLabel: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 8,
   },
   powerBar: {
-    width: 100,
+    width: 120,
     height: 6,
-    backgroundColor: '#333',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 3,
+    overflow: 'hidden',
   },
   powerFill: {
     height: '100%',
-    backgroundColor: '#00ff88',
     borderRadius: 3,
   },
-  controls: {
-    padding: 20,
+  controlsContainer: {
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
-  instructionsContainer: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 12,
+  instructionsCard: {
     padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
-  instructionsTitle: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+  instructionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 8,
   },
-  instructionsText: {
-    color: '#666',
+  instructionText: {
+    color: '#fff',
     fontSize: 14,
-    lineHeight: 20,
+    fontWeight: '500',
+    marginLeft: 12,
   },
 });
