@@ -52,26 +52,42 @@ export default function HomeScreen() {
     try {
       const token = await AsyncStorage.getItem('authToken');
       if (!token) {
+        console.log('No auth token found, redirecting to auth');
         router.replace('/auth');
         return;
       }
 
       const apiUrl = API_BASE_URL ? `${API_BASE_URL}/api/auth/me` : '/api/auth/me';
       console.log('Fetching user data from:', apiUrl);
+      console.log('Using token:', token.substring(0, 20) + '...');
       
       const response = await axios.get(apiUrl, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 10000 // 10 second timeout
       });
 
+      console.log('User data fetched successfully:', response.data);
       setUser(response.data);
     } catch (error: any) {
       console.error('Error fetching user data:', error);
       
-      // If it's a network error or 401, redirect to auth
-      if (!error.response || error.response?.status === 401) {
+      // Enhanced error handling
+      if (error.code === 'ECONNABORTED') {
+        console.log('Request timeout - check network connection');
+        Alert.alert('Connection Error', 'Unable to connect to server. Please check your internet connection.');
+        return;
+      }
+      
+      // If it's a network error or 401/403, redirect to auth
+      if (!error.response || error.response?.status === 401 || error.response?.status === 403) {
+        console.log('Authentication error, clearing token and redirecting');
         await AsyncStorage.removeItem('authToken');
         router.replace('/auth');
+        return;
       }
+      
+      // For other errors, show a generic message
+      Alert.alert('Error', 'Failed to fetch user data. Please try again.');
     }
   };
 
