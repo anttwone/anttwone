@@ -269,6 +269,9 @@ const ProfessionalBall: React.FC<BallProps> = ({ position, number, isStripe = fa
 };
 
 const ProfessionalTable: React.FC = () => {
+  // Return null if 3D libraries are not available
+  if (!useBox) return null;
+
   const [tableRef] = useBox(() => ({
     position: [0, -0.5, 0],
     args: [TABLE_WIDTH, 1, TABLE_HEIGHT],
@@ -347,25 +350,30 @@ const ProfessionalTable: React.FC = () => {
   );
 };
 
-const ProfessionalLighting: React.FC = () => (
-  <>
-    <ambientLight intensity={0.3} />
-    <directionalLight
-      position={[10, 10, 5]}
-      intensity={1}
-      castShadow
-      shadow-mapSize-width={2048}
-      shadow-mapSize-height={2048}
-      shadow-camera-far={50}
-      shadow-camera-left={-10}
-      shadow-camera-right={10}
-      shadow-camera-top={10}
-      shadow-camera-bottom={-10}
-    />
-    <pointLight position={[0, 5, 0]} intensity={0.5} color="#FFF8DC" />
-    <Environment preset="warehouse" />
-  </>
-);
+const ProfessionalLighting: React.FC = () => {
+  // Return null if Environment is not available
+  if (!Environment) return null;
+
+  return (
+    <>
+      <ambientLight intensity={0.3} />
+      <directionalLight
+        position={[10, 10, 5]}
+        intensity={1}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-far={50}
+        shadow-camera-left={-10}
+        shadow-camera-right={10}
+        shadow-camera-top={10}
+        shadow-camera-bottom={-10}
+      />
+      <pointLight position={[0, 5, 0]} intensity={0.5} color="#FFF8DC" />
+      <Environment preset="warehouse" />
+    </>
+  );
+};
 
 const CueStick: React.FC<{ 
   visible: boolean; 
