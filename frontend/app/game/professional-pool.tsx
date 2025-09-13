@@ -10,10 +10,11 @@ import {
   Text,
   ImageBackground
 } from 'react-native';
-import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
-import { OrbitControls, Text as Text3D, Box, Sphere, Plane, useTexture, Environment } from '@react-three/drei';
-import { Physics, useBox, useSphere, useConstraint, usePlane } from '@react-three/cannon';
-import * as THREE from 'three';
+// Dynamic imports for 3D libraries - only on native platforms
+let Canvas, useFrame, useThree, extend;
+let OrbitControls, Text3D, Box, Sphere, Plane, useTexture, Environment;
+let Physics, useBox, useSphere, useConstraint, usePlane;
+let THREE;
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
