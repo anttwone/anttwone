@@ -36,7 +36,13 @@ const LinearGradient = Platform.OS === 'web'
         {children}
       </View>
     )
-  : require('react-native-linear-gradient').default;
+  : Platform.OS === 'ios' || Platform.OS === 'android'
+    ? require('expo-linear-gradient').LinearGradient
+    : ({ children, colors, style, ...props }: any) => (
+        <View style={[style, { backgroundColor: colors?.[0] || 'transparent' }]} {...props}>
+          {children}
+        </View>
+      );
 
 const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 const { width, height } = Dimensions.get('window');
