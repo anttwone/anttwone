@@ -12,24 +12,24 @@ config.cacheStores = [
 ];
 
 // Web-specific resolver to exclude 3D libraries that cause bundling issues
-if (process.env.EXPO_PLATFORM === 'web') {
-  // Exclude problematic 3D libraries from web builds
-  const webExclusions = [
-    '@react-three/fiber',
-    '@react-three/drei', 
-    '@react-three/cannon',
-    'three',
-    'cannon-es'
-  ];
-  
-  config.resolver.resolverMainFields = ['browser', 'main'];
-  config.resolver.alias = config.resolver.alias || {};
-  
-  // Alias 3D libraries to empty modules for web
-  webExclusions.forEach(pkg => {
-    config.resolver.alias[pkg] = path.resolve(__dirname, 'src/empty-module.js');
-  });
-}
+config.resolver.resolverMainFields = ['browser', 'main'];
+config.resolver.alias = config.resolver.alias || {};
+
+// Always alias 3D libraries to empty modules for better web compatibility
+const webExclusions = [
+  '@react-three/fiber',
+  '@react-three/drei', 
+  '@react-three/cannon',
+  'three',
+  'cannon-es'
+];
+
+webExclusions.forEach(pkg => {
+  config.resolver.alias[pkg] = path.resolve(__dirname, 'src/empty-module.js');
+});
+
+// Platform-specific resolver
+config.resolver.platforms = ['web', 'ios', 'android', 'native'];
 
 // // Exclude unnecessary directories from file watching
 // config.watchFolders = [__dirname];
