@@ -11,6 +11,25 @@ config.cacheStores = [
   new FileStore({ root: path.join(root, 'cache') }),
 ];
 
+// Web-specific resolver to exclude 3D libraries that cause bundling issues
+if (process.env.EXPO_PLATFORM === 'web') {
+  // Exclude problematic 3D libraries from web builds
+  const webExclusions = [
+    '@react-three/fiber',
+    '@react-three/drei', 
+    '@react-three/cannon',
+    'three',
+    'cannon-es'
+  ];
+  
+  config.resolver.resolverMainFields = ['browser', 'main'];
+  config.resolver.alias = config.resolver.alias || {};
+  
+  // Alias 3D libraries to empty modules for web
+  webExclusions.forEach(pkg => {
+    config.resolver.alias[pkg] = path.resolve(__dirname, 'src/empty-module.js');
+  });
+}
 
 // // Exclude unnecessary directories from file watching
 // config.watchFolders = [__dirname];
