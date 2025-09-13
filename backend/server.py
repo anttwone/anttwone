@@ -592,6 +592,11 @@ async def get_leaderboard():
     
     return leaderboard
 
+# Root endpoint for health check
+@api_router.get("/")
+async def health_check():
+    return {"status": "healthy", "service": "MoneyBall Pool API", "timestamp": datetime.utcnow()}
+
 # Include router
 app.include_router(api_router)
 
