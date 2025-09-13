@@ -115,15 +115,6 @@ if (Platform.OS !== 'web') {
   }
 }
 
-// Web-compatible BlurView component
-const BlurView = Platform.OS === 'web' 
-  ? ({ children, style, ...props }: any) => (
-      <View style={[style, { backgroundColor: 'rgba(0, 0, 0, 0.8)' }]} {...props}>
-        {children}
-      </View>
-    )
-  : require('expo-blur').BlurView;
-
 // Web-compatible LinearGradient component
 const LinearGradient = Platform.OS === 'web'
   ? ({ children, colors, style, ...props }: any) => (
@@ -131,7 +122,7 @@ const LinearGradient = Platform.OS === 'web'
         {children}
       </View>
     )
-  : require('react-native-linear-gradient').default;
+  : require('expo-linear-gradient').LinearGradient;
 // Conditionally import Haptics for native platforms only
 let Haptics;
 if (Platform.OS !== 'web') {
