@@ -238,7 +238,173 @@ backend:
           comment: "Leaderboard endpoint /api/leaderboard working correctly. Returns user rankings based on games won with proper win rate calculations."
 
 frontend:
-  # Frontend testing not performed as per instructions
+  - task: "Authentication Flow - Registration"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/auth.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Modern iOS-style registration form with BlurView components, form validation, and beautiful UI design. Needs comprehensive testing."
+
+  - task: "Authentication Flow - Login"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/auth.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Login functionality with JWT token handling and AsyncStorage integration. Needs testing for proper authentication flow."
+
+  - task: "Password Recovery Flow"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/forgot-password.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Two-step password recovery process with email verification and password reset. Needs testing for complete flow."
+
+  - task: "Home Screen Dashboard"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/home.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Modern iOS-style dashboard with BlurView cards, user stats display, game modes, and quick actions. Beautiful UI with proper navigation."
+
+  - task: "Practice Mode Game"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/game/practice.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Pool game with PanGestureHandler (export error fixed), physics simulation, ball collisions, and interactive gameplay. Needs testing for gesture handling and game mechanics."
+
+  - task: "AI Guide Chat System"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/ai-guide.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Chat interface with AI integration, message history, quick responses, and real-time messaging. Needs testing for backend integration."
+
+  - task: "App Navigation and Routing"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/index.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Expo router-based navigation with authentication state checking and proper route handling. Needs testing for smooth transitions."
+
+  - task: "Casual Game Mode"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/game/casual.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Casual game creation and joining functionality. Needs testing for game flow and backend integration."
+
+  - task: "Bitcoin Room (Real Money Games)"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/game/bitcoin.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Real money games with KYC verification requirement. Needs testing for proper access control and integration."
+
+  - task: "Profile Management"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/profile.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "User profile management with settings and account information. Needs testing for data display and updates."
+
+  - task: "Payment Center"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/payment.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Payment system integration for deposits and withdrawals. Needs testing for payment flow and security."
+
+  - task: "KYC Verification Process"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/kyc.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Know Your Customer verification process with document upload and verification status. Needs testing for complete flow."
+
+  - task: "Tournament System"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/tournaments.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "Tournament listing and participation system. Needs testing for tournament display and joining functionality."
+
+  - task: "Leaderboard Display"
+    implemented: true
+    working: "NA"
+    file: "frontend/app/leaderboard.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "testing"
+          comment: "User rankings and leaderboard display with win rates and statistics. Needs testing for data display and real-time updates."
 
 metadata:
   created_by: "testing_agent"
