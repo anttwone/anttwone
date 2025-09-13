@@ -12,9 +12,6 @@ import os
 import logging
 import uuid
 import secrets
-import smtplib
-from email.mime.text import MimeText
-from email.mime.multipart import MimeMultipart
 from pathlib import Path
 
 # Load environment variables
