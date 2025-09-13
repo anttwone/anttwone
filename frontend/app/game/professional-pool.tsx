@@ -202,134 +202,128 @@ const ProfessionalBall: React.FC<BallProps> = ({ position, number, isStripe = fa
   );
 };
 
-const ProfessionalTable: React.FC = Platform.OS !== 'web' && useBox
-  ? () => {
-      const [tableRef] = useBox(() => ({
-        position: [0, -0.5, 0],
-        args: [TABLE_WIDTH, 1, TABLE_HEIGHT],
-        type: 'Static',
-      }));
+const ProfessionalTable: React.FC = () => {
+  const [tableRef] = useBox(() => ({
+    position: [0, -0.5, 0],
+    args: [TABLE_WIDTH, 1, TABLE_HEIGHT],
+    type: 'Static',
+  }));
 
-      const [topRail] = useBox(() => ({
-        position: [0, 0, TABLE_HEIGHT / 2 + 0.1],
-        args: [TABLE_WIDTH, 0.2, 0.2],
-        type: 'Static',
-      }));
+  const [topRail] = useBox(() => ({
+    position: [0, 0, TABLE_HEIGHT / 2 + 0.1],
+    args: [TABLE_WIDTH, 0.2, 0.2],
+    type: 'Static',
+  }));
 
-      const [bottomRail] = useBox(() => ({
-        position: [0, 0, -TABLE_HEIGHT / 2 - 0.1],
-        args: [TABLE_WIDTH, 0.2, 0.2],
-        type: 'Static',
-      }));
+  const [bottomRail] = useBox(() => ({
+    position: [0, 0, -TABLE_HEIGHT / 2 - 0.1],
+    args: [TABLE_WIDTH, 0.2, 0.2],
+    type: 'Static',
+  }));
 
-      const [leftRail] = useBox(() => ({
-        position: [-TABLE_WIDTH / 2 - 0.1, 0, 0],
-        args: [0.2, 0.2, TABLE_HEIGHT],
-        type: 'Static',
-      }));
+  const [leftRail] = useBox(() => ({
+    position: [-TABLE_WIDTH / 2 - 0.1, 0, 0],
+    args: [0.2, 0.2, TABLE_HEIGHT],
+    type: 'Static',
+  }));
 
-      const [rightRail] = useBox(() => ({
-        position: [TABLE_WIDTH / 2 + 0.1, 0, 0],
-        args: [0.2, 0.2, TABLE_HEIGHT],
-        type: 'Static',
-      }));
+  const [rightRail] = useBox(() => ({
+    position: [TABLE_WIDTH / 2 + 0.1, 0, 0],
+    args: [0.2, 0.2, TABLE_HEIGHT],
+    type: 'Static',
+  }));
 
-      return (
-        <group>
-          {/* Table surface with professional felt texture */}
-          <mesh ref={tableRef} receiveShadow>
-            <boxGeometry args={[TABLE_WIDTH, 1, TABLE_HEIGHT]} />
-            <meshStandardMaterial 
-              color="#0B5345" 
-              roughness={0.8}
-              metalness={0.1}
-            />
-          </mesh>
-
-          {/* Rails with wood texture */}
-          <mesh ref={topRail} castShadow receiveShadow>
-            <boxGeometry args={[TABLE_WIDTH, 0.2, 0.2]} />
-            <meshStandardMaterial color="#8B4513" roughness={0.6} />
-          </mesh>
-          <mesh ref={bottomRail} castShadow receiveShadow>
-            <boxGeometry args={[TABLE_WIDTH, 0.2, 0.2]} />
-            <meshStandardMaterial color="#8B4513" roughness={0.6} />
-          </mesh>
-          <mesh ref={leftRail} castShadow receiveShadow>
-            <boxGeometry args={[0.2, 0.2, TABLE_HEIGHT]} />
-            <meshStandardMaterial color="#8B4513" roughness={0.6} />
-          </mesh>
-          <mesh ref={rightRail} castShadow receiveShadow>
-            <boxGeometry args={[0.2, 0.2, TABLE_HEIGHT]} />
-            <meshStandardMaterial color="#8B4513" roughness={0.6} />
-          </mesh>
-
-          {/* Professional pockets */}
-          {[
-            [-TABLE_WIDTH / 2, -0.4, -TABLE_HEIGHT / 2],
-            [TABLE_WIDTH / 2, -0.4, -TABLE_HEIGHT / 2],
-            [-TABLE_WIDTH / 2, -0.4, TABLE_HEIGHT / 2],
-            [TABLE_WIDTH / 2, -0.4, TABLE_HEIGHT / 2],
-            [0, -0.4, -TABLE_HEIGHT / 2],
-            [0, -0.4, TABLE_HEIGHT / 2],
-          ].map((pos, i) => (
-            <mesh key={i} position={pos as [number, number, number]} receiveShadow>
-              <cylinderGeometry args={[0.15, 0.15, 0.3]} />
-              <meshStandardMaterial color="#000000" />
-            </mesh>
-          ))}
-        </group>
-      );
-    }
-  : () => null;
-
-const ProfessionalLighting: React.FC = Platform.OS !== 'web' && Environment
-  ? () => (
-      <>
-        <ambientLight intensity={0.3} />
-        <directionalLight
-          position={[10, 10, 5]}
-          intensity={1}
-          castShadow
-          shadow-mapSize-width={2048}
-          shadow-mapSize-height={2048}
-          shadow-camera-far={50}
-          shadow-camera-left={-10}
-          shadow-camera-right={10}
-          shadow-camera-top={10}
-          shadow-camera-bottom={-10}
+  return (
+    <group>
+      {/* Table surface with professional felt texture */}
+      <mesh ref={tableRef} receiveShadow>
+        <boxGeometry args={[TABLE_WIDTH, 1, TABLE_HEIGHT]} />
+        <meshStandardMaterial 
+          color="#0B5345" 
+          roughness={0.8}
+          metalness={0.1}
         />
-        <pointLight position={[0, 5, 0]} intensity={0.5} color="#FFF8DC" />
-        <Environment preset="warehouse" />
-      </>
-    )
-  : () => null;
+      </mesh>
+
+      {/* Rails with wood texture */}
+      <mesh ref={topRail} castShadow receiveShadow>
+        <boxGeometry args={[TABLE_WIDTH, 0.2, 0.2]} />
+        <meshStandardMaterial color="#8B4513" roughness={0.6} />
+      </mesh>
+      <mesh ref={bottomRail} castShadow receiveShadow>
+        <boxGeometry args={[TABLE_WIDTH, 0.2, 0.2]} />
+        <meshStandardMaterial color="#8B4513" roughness={0.6} />
+      </mesh>
+      <mesh ref={leftRail} castShadow receiveShadow>
+        <boxGeometry args={[0.2, 0.2, TABLE_HEIGHT]} />
+        <meshStandardMaterial color="#8B4513" roughness={0.6} />
+      </mesh>
+      <mesh ref={rightRail} castShadow receiveShadow>
+        <boxGeometry args={[0.2, 0.2, TABLE_HEIGHT]} />
+        <meshStandardMaterial color="#8B4513" roughness={0.6} />
+      </mesh>
+
+      {/* Professional pockets */}
+      {[
+        [-TABLE_WIDTH / 2, -0.4, -TABLE_HEIGHT / 2],
+        [TABLE_WIDTH / 2, -0.4, -TABLE_HEIGHT / 2],
+        [-TABLE_WIDTH / 2, -0.4, TABLE_HEIGHT / 2],
+        [TABLE_WIDTH / 2, -0.4, TABLE_HEIGHT / 2],
+        [0, -0.4, -TABLE_HEIGHT / 2],
+        [0, -0.4, TABLE_HEIGHT / 2],
+      ].map((pos, i) => (
+        <mesh key={i} position={pos as [number, number, number]} receiveShadow>
+          <cylinderGeometry args={[0.15, 0.15, 0.3]} />
+          <meshStandardMaterial color="#000000" />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+const ProfessionalLighting: React.FC = () => (
+  <>
+    <ambientLight intensity={0.3} />
+    <directionalLight
+      position={[10, 10, 5]}
+      intensity={1}
+      castShadow
+      shadow-mapSize-width={2048}
+      shadow-mapSize-height={2048}
+      shadow-camera-far={50}
+      shadow-camera-left={-10}
+      shadow-camera-right={10}
+      shadow-camera-top={10}
+      shadow-camera-bottom={-10}
+    />
+    <pointLight position={[0, 5, 0]} intensity={0.5} color="#FFF8DC" />
+    <Environment preset="warehouse" />
+  </>
+);
 
 const CueStick: React.FC<{ 
   visible: boolean; 
   position: [number, number, number]; 
   rotation: [number, number, number];
   power: number;
-}> = Platform.OS !== 'web' 
-  ? ({ visible, position, rotation, power }) => {
-      if (!visible) return null;
+}> = ({ visible, position, rotation, power }) => {
+  if (!visible) return null;
 
-      const stickLength = 2 + (power * 0.5);
+  const stickLength = 2 + (power * 0.5);
 
-      return (
-        <group position={position} rotation={rotation}>
-          <mesh position={[0, 0, -stickLength / 2]}>
-            <cylinderGeometry args={[0.02, 0.02, stickLength]} />
-            <meshStandardMaterial color="#8B4513" />
-          </mesh>
-          <mesh position={[0, 0, -stickLength + 0.1]}>
-            <cylinderGeometry args={[0.025, 0.025, 0.2]} />
-            <meshStandardMaterial color="#4A4A4A" />
-          </mesh>
-        </group>
-      );
-    }
-  : () => null;
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh position={[0, 0, -stickLength / 2]}>
+        <cylinderGeometry args={[0.02, 0.02, stickLength]} />
+        <meshStandardMaterial color="#8B4513" />
+      </mesh>
+      <mesh position={[0, 0, -stickLength + 0.1]}>
+        <cylinderGeometry args={[0.025, 0.025, 0.2]} />
+        <meshStandardMaterial color="#4A4A4A" />
+      </mesh>
+    </group>
+  );
+};
 
 interface GameState {
   gamePhase: 'aiming' | 'shooting' | 'moving' | 'finished';
