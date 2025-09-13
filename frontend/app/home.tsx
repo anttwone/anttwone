@@ -16,7 +16,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { Platform } from 'react-native';
+
+// Web-compatible BlurView component
+const BlurView = Platform.OS === 'web' 
+  ? ({ children, style, ...props }: any) => (
+      <View style={[style, { backgroundColor: 'rgba(0, 0, 0, 0.8)' }]} {...props}>
+        {children}
+      </View>
+    )
+  : require('expo-blur').BlurView;
 
 const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL || '';
 const { width } = Dimensions.get('window');
