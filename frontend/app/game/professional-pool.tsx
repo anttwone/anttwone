@@ -15,6 +15,37 @@ let Canvas, useFrame, useThree, extend;
 let OrbitControls, Text3D, Box, Sphere, Plane, useTexture, Environment;
 let Physics, useBox, useSphere, useConstraint, usePlane;
 let THREE;
+
+// Dynamic loading of 3D libraries for native platforms
+if (Platform.OS !== 'web') {
+  try {
+    const fiber = require('@react-three/fiber');
+    Canvas = fiber.Canvas;
+    useFrame = fiber.useFrame;
+    useThree = fiber.useThree;
+    extend = fiber.extend;
+
+    const drei = require('@react-three/drei');
+    OrbitControls = drei.OrbitControls;
+    Text3D = drei.Text;
+    Box = drei.Box;
+    Sphere = drei.Sphere;
+    Plane = drei.Plane;
+    useTexture = drei.useTexture;
+    Environment = drei.Environment;
+
+    const cannon = require('@react-three/cannon');
+    Physics = cannon.Physics;
+    useBox = cannon.useBox;
+    useSphere = cannon.useSphere;
+    useConstraint = cannon.useConstraint;
+    usePlane = cannon.usePlane;
+
+    THREE = require('three');
+  } catch (error) {
+    console.log('3D libraries not available:', error);
+  }
+}
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
