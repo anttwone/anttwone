@@ -15,6 +15,15 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
+// Web-compatible BlurView component
+const BlurView = Platform.OS === 'web' 
+  ? ({ children, style, ...props }: any) => (
+      <View style={[style, { backgroundColor: 'rgba(0, 0, 0, 0.8)' }]} {...props}>
+        {children}
+      </View>
+    )
+  : require('expo-blur').BlurView;
+
 // Web-compatible LinearGradient component
 const LinearGradient = Platform.OS === 'web'
   ? ({ children, colors, style, ...props }: any) => (
