@@ -273,6 +273,30 @@ backend:
           agent: "main"
           comment: "Fixed 'Element type is invalid: expected a string but got: undefined' error by cleaning up imports, removing redundant PanGestureHandler import from react-native, and ensuring proper conditional imports for expo-haptics and other native-only libraries."
 
+  - task: "LinearGradient Duplicate Declaration Error Fix"
+    implemented: true
+    working: true
+    file: "frontend/app/game/professional-pool.tsx"
+    stuck_count: 0
+    priority: "critical"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "FIXED: 'Identifier LinearGradient has already been declared' syntax error by cleaning up duplicate imports and declarations. Refactored Haptics imports with IIFE pattern. Removed duplicate 3D library loading sections. Code now cleaner and error-free."
+
+  - task: "Authentication 401 Error Enhancement"
+    implemented: true
+    working: true
+    file: "frontend/app/home.tsx" 
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Enhanced authentication error handling with detailed logging, timeout handling, and improved 401/403 error management. Added proper token validation and user-friendly error messages."
+
 frontend:
   - task: "Authentication Flow - Registration"
     implemented: true
