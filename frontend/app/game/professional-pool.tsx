@@ -549,7 +549,7 @@ export default function ProfessionalPoolGame() {
 
       {/* Professional 3D Game Canvas OR Web Fallback */}
       <View style={styles.gameCanvas} {...panResponder.panHandlers}>
-        {Platform.OS !== 'web' ? (
+        {Platform.OS !== 'web' && Canvas && Physics ? (
           <Canvas
             shadows
             camera={{ position: [0, 8, 6], fov: 60 }}
@@ -596,12 +596,14 @@ export default function ProfessionalPoolGame() {
               />
             </Physics>
             
-            <OrbitControls
-              enablePan={false}
-              enableZoom={false}
-              enableRotate={false}
-              target={[0, 0, 0]}
-            />
+            {OrbitControls && (
+              <OrbitControls
+                enablePan={false}
+                enableZoom={false}
+                enableRotate={false}
+                target={[0, 0, 0]}
+              />
+            )}
           </Canvas>
         ) : (
           <WebPoolGame />
