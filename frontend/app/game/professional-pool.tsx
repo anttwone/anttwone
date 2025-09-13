@@ -33,6 +33,27 @@ const LinearGradient = Platform.OS === 'web'
     )
   : require('expo-linear-gradient').LinearGradient;
 
+// Conditionally import Haptics for native platforms only
+let Haptics;
+if (Platform.OS !== 'web') {
+  try {
+    Haptics = require('expo-haptics');
+  } catch (error) {
+    console.log('Haptics not available on this platform');
+    // Create a mock haptics object for web
+    Haptics = {
+      impactAsync: () => Promise.resolve(),
+      ImpactFeedbackStyle: { Heavy: 'heavy' }
+    };
+  }
+} else {
+  // Mock haptics for web
+  Haptics = {
+    impactAsync: () => Promise.resolve(),
+    ImpactFeedbackStyle: { Heavy: 'heavy' }
+  };
+}
+
 // Dynamic imports for 3D libraries - only on native platforms
 let Canvas, useFrame, useThree, extend;
 let OrbitControls, Text3D, Box, Sphere, Plane, useTexture, Environment;
