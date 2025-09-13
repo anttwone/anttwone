@@ -18,16 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
-
-// Web-compatible BlurView component
-const BlurView = Platform.OS === 'web' 
-  ? ({ children, style, ...props }: any) => (
-      <View style={[style, { backgroundColor: 'rgba(0, 0, 0, 0.8)' }]} {...props}>
-        {children}
-      </View>
-    )
-  : require('expo-blur').BlurView;
+import { BlurView } from '../utils/web-compatible-components';
 import * as AuthSession from 'expo-auth-session';
 import * as AppleAuthentication from 'expo-apple-authentication';
 
