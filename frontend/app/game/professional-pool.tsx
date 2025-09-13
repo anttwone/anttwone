@@ -68,7 +68,26 @@ const LinearGradient = Platform.OS === 'web'
       </View>
     )
   : require('react-native-linear-gradient').default;
-import * as Haptics from 'expo-haptics';
+// Conditionally import Haptics for native platforms only
+let Haptics;
+if (Platform.OS !== 'web') {
+  try {
+    Haptics = require('expo-haptics');
+  } catch (error) {
+    console.log('Haptics not available on this platform');
+    // Create a mock haptics object for web
+    Haptics = {
+      impactAsync: () => Promise.resolve(),
+      ImpactFeedbackStyle: { Heavy: 'heavy' }
+    };
+  }
+} else {
+  // Mock haptics for web
+  Haptics = {
+    impactAsync: () => Promise.resolve(),
+    ImpactFeedbackStyle: { Heavy: 'heavy' }
+  };
+}
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
