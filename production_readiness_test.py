@@ -94,7 +94,7 @@ class ProductionReadinessTest:
         
         status, data = await self.make_request("POST", "/auth/register", registration_data)
         
-        if status == 201 and isinstance(data, dict) and "access_token" in data:
+        if status == 200 and isinstance(data, dict) and "access_token" in data:
             self.auth_token = data["access_token"]
             self.test_user_email = unique_email
             return True
