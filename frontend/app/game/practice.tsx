@@ -318,7 +318,8 @@ export default function PracticeGameScreen() {
           </Text>
         </View>
       </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </GestureHandlerRootView>
   );
 }
 
