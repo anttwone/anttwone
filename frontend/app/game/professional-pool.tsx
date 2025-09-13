@@ -514,61 +514,67 @@ export default function ProfessionalPoolGame() {
         </BlurView>
       </View>
 
-      {/* Professional 3D Game Canvas */}
+      {/* Professional 3D Game Canvas OR Web Fallback */}
       <View style={styles.gameCanvas} {...panResponder.panHandlers}>
-        <Canvas
-          shadows
-          camera={{ position: [0, 8, 6], fov: 60 }}
-          gl={{ antialias: true, alpha: false }}
-        >
-          <ProfessionalLighting />
-          
-          <Physics gravity={[0, -9.82, 0]} broadphase="SAP">
-            <ProfessionalTable />
+        {Platform.OS !== 'web' && Canvas && Physics ? (
+          <Canvas
+            shadows
+            camera={{ position: [0, 8, 6], fov: 60 }}
+            gl={{ antialias: true, alpha: false }}
+          >
+            <ProfessionalLighting />
             
-            {/* Cue Ball */}
-            <ProfessionalBall 
-              position={cueBallPosition}
-              number={0}
-            />
-            
-            {/* Object Balls in Professional Rack Formation */}
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((num, i) => {
-              const row = Math.floor(i / 5);
-              const col = i % 5;
-              const x = rackPosition[0] + row * BALL_RADIUS * 2;
-              const z = rackPosition[2] + (col - 2) * BALL_RADIUS * 2;
+            <Physics gravity={[0, -9.82, 0]} broadphase="SAP">
+              <ProfessionalTable />
               
-              return (
-                <ProfessionalBall
-                  key={num}
-                  position={[x, BALL_RADIUS, z]}
-                  number={num}
-                  isStripe={num > 8}
-                />
-              );
-            })}
+              {/* Cue Ball */}
+              <ProfessionalBall 
+                position={cueBallPosition}
+                number={0}
+              />
+              
+              {/* Object Balls in Professional Rack Formation */}
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((num, i) => {
+                const row = Math.floor(i / 5);
+                const col = i % 5;
+                const x = rackPosition[0] + row * BALL_RADIUS * 2;
+                const z = rackPosition[2] + (col - 2) * BALL_RADIUS * 2;
+                
+                return (
+                  <ProfessionalBall
+                    key={num}
+                    position={[x, BALL_RADIUS, z]}
+                    number={num}
+                    isStripe={num > 8}
+                  />
+                );
+              })}
 
-            {/* Professional Cue Stick */}
-            <CueStick
-              visible={showCue && gameState.gamePhase === 'aiming'}
-              position={[
-                cueBallPosition[0] + Math.cos(aimAngle) * (0.5 + power),
-                cueBallPosition[1],
-                cueBallPosition[2] + Math.sin(aimAngle) * (0.5 + power)
-              ]}
-              rotation={[0, aimAngle, aimElevation]}
-              power={power}
-            />
-          </Physics>
-          
-          <OrbitControls
-            enablePan={false}
-            enableZoom={false}
-            enableRotate={false}
-            target={[0, 0, 0]}
-          />
-        </Canvas>
+              {/* Professional Cue Stick */}
+              <CueStick
+                visible={showCue && gameState.gamePhase === 'aiming'}
+                position={[
+                  cueBallPosition[0] + Math.cos(aimAngle) * (0.5 + power),
+                  cueBallPosition[1],
+                  cueBallPosition[2] + Math.sin(aimAngle) * (0.5 + power)
+                ]}
+                rotation={[0, aimAngle, aimElevation]}
+                power={power}
+              />
+            </Physics>
+            
+            {OrbitControls && (
+              <OrbitControls
+                enablePan={false}
+                enableZoom={false}
+                enableRotate={false}
+                target={[0, 0, 0]}
+              />
+            )}
+          </Canvas>
+        ) : (
+          <WebPoolGame />
+        )}
       </View>
 
       {/* Professional Power Meter */}
