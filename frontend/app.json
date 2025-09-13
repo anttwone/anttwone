@@ -52,12 +52,6 @@
     "plugins": [
       "expo-router",
       [
-        "expo-linear-gradient",
-        {
-          "variant": "ios"
-        }
-      ],
-      [
         "expo-camera",
         {
           "cameraPermission": "Allow MoneyBall Pool to access your camera for KYC verification"
