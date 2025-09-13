@@ -117,58 +117,125 @@ const BALL_COLORS = {
   15: '#8B0000', // Maroon stripe
 };
 
+// Web-compatible fallback components when 3D is not available
+const WebPoolGame = () => {
+  return (
+    <View style={styles.webGameContainer}>
+      <ImageBackground
+        source={{ uri: 'https://images.unsplash.com/photo-1564415315949-7a0c4c73aab4?auto=format&fit=crop&w=800&q=80' }}
+        style={styles.webPoolTable}
+        imageStyle={styles.webPoolImage}
+      >
+        <BlurView intensity={30} tint="dark" style={styles.webGameOverlay}>
+          <View style={styles.webGameContent}>
+            <Ionicons name="game-controller" size={64} color="#00ff88" />
+            <Text style={styles.webGameTitle}>3D Pool Experience</Text>
+            <Text style={styles.webGameSubtitle}>
+              For the full 3D physics experience, play on mobile
+            </Text>
+            
+            <View style={styles.webFeaturesList}>
+              <View style={styles.webFeature}>
+                <Ionicons name="phone-portrait" size={20} color="#00ff88" />
+                <Text style={styles.webFeatureText}>3D Physics Engine</Text>
+              </View>
+              <View style={styles.webFeature}>
+                <Ionicons name="hand-left" size={20} color="#00ff88" />
+                <Text style={styles.webFeatureText}>Touch Controls</Text>
+              </View>
+              <View style={styles.webFeature}>
+                <Ionicons name="sparkles" size={20} color="#00ff88" />
+                <Text style={styles.webFeatureText}>Haptic Feedback</Text>
+              </View>
+              <View style={styles.webFeature}>
+                <Ionicons name="cube" size={20} color="#00ff88" />
+                <Text style={styles.webFeatureText}>Realistic Graphics</Text>
+              </View>
+            </View>
+
+            <View style={styles.webActions}>
+              <TouchableOpacity style={styles.webActionButton}>
+                <LinearGradient
+                  colors={['#00ff88', '#00cc6f']}
+                  style={styles.webActionGradient}
+                >
+                  <Ionicons name="qr-code" size={20} color="#000" />
+                  <Text style={styles.webActionText}>Scan QR for Mobile</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.webActionButton}
+                onPress={() => router.push('/game/practice')}
+              >
+                <BlurView intensity={20} tint="dark" style={styles.webActionAlt}>
+                  <Ionicons name="desktop" size={20} color="#fff" />
+                  <Text style={styles.webActionAltText}>Play 2D Version</Text>
+                </BlurView>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </BlurView>
+      </ImageBackground>
+    </View>
+  );
+};
+
 interface BallProps {
   position: [number, number, number];
   number: number;
   isStripe?: boolean;
 }
 
-const ProfessionalBall: React.FC<BallProps> = ({ position, number, isStripe = false }) => {
-  const [ref, api] = useSphere(() => ({
-    mass: 1,
-    position,
-    material: {
-      restitution: 0.9,
-      friction: 0.1,
-    },
-  }));
+// Only define 3D components when available
+const ProfessionalBall: React.FC<BallProps> = Platform.OS !== 'web' && useSphere 
+  ? ({ position, number, isStripe = false }) => {
+      const [ref, api] = useSphere(() => ({
+        mass: 1,
+        position,
+        material: {
+          restitution: 0.9,
+          friction: 0.1,
+        },
+      }));
 
-  const ballColor = BALL_COLORS[number] || '#FFFFFF';
+      const ballColor = BALL_COLORS[number] || '#FFFFFF';
 
-  return (
-    <mesh ref={ref} castShadow receiveShadow>
-      <sphereGeometry args={[BALL_RADIUS, 32, 32]} />
-      <meshPhysicalMaterial
-        color={ballColor}
-        metalness={0.1}
-        roughness={0.2}
-        clearcoat={1}
-        clearcoatRoughness={0.1}
-        reflectivity={0.8}
-      />
-      {number !== 0 && (
-        <mesh position={[0, 0, BALL_RADIUS + 0.001]}>
-          <circleGeometry args={[BALL_RADIUS * 0.4]} />
-          <meshBasicMaterial color="#FFFFFF" />
-          <Text3D
-            text={number.toString()}
-            fontSize={BALL_RADIUS * 0.5}
-            color="#000000"
-            anchorX="center"
-            anchorY="middle"
-            position={[0, 0, 0.001]}
+      return (
+        <mesh ref={ref} castShadow receiveShadow>
+          <sphereGeometry args={[BALL_RADIUS, 32, 32]} />
+          <meshPhysicalMaterial
+            color={ballColor}
+            metalness={0.1}
+            roughness={0.2}
+            clearcoat={1}
+            clearcoatRoughness={0.1}
+            reflectivity={0.8}
           />
+          {number !== 0 && (
+            <mesh position={[0, 0, BALL_RADIUS + 0.001]}>
+              <circleGeometry args={[BALL_RADIUS * 0.4]} />
+              <meshBasicMaterial color="#FFFFFF" />
+              <Text3D
+                text={number.toString()}
+                fontSize={BALL_RADIUS * 0.5}
+                color="#000000"
+                anchorX="center"
+                anchorY="middle"
+                position={[0, 0, 0.001]}
+              />
+            </mesh>
+          )}
+          {isStripe && (
+            <mesh rotation={[0, 0, Math.PI / 4]}>
+              <ringGeometry args={[BALL_RADIUS * 0.6, BALL_RADIUS * 0.8]} />
+              <meshBasicMaterial color="#FFFFFF" />
+            </mesh>
+          )}
         </mesh>
-      )}
-      {isStripe && (
-        <mesh rotation={[0, 0, Math.PI / 4]}>
-          <ringGeometry args={[BALL_RADIUS * 0.6, BALL_RADIUS * 0.8]} />
-          <meshBasicMaterial color="#FFFFFF" />
-        </mesh>
-      )}
-    </mesh>
-  );
-};
+      );
+    }
+  : () => null;
 
 const ProfessionalTable: React.FC = () => {
   const [tableRef] = useBox(() => ({
