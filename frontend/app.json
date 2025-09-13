@@ -50,19 +50,7 @@
       }
     },
     "plugins": [
-      "expo-router",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow MoneyBall Pool to access your camera for KYC verification"
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "Allow MoneyBall Pool to access your photos for KYC documents"
-        }
-      ]
+      "expo-router"
     ],
     "scheme": "moneyballpool",
     "updates": {
