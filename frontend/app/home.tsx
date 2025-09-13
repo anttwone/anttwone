@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
-  RefreshControl
+  RefreshControl,
+  Dimensions
 } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -15,8 +16,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 
 const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
+const { width } = Dimensions.get('window');
 
 interface User {
   id: string;
@@ -66,12 +69,12 @@ export default function HomeScreen() {
 
   const handleLogout = async () => {
     Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
+      'Sign Out',
+      'Are you sure you want to sign out?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Logout',
+          text: 'Sign Out',
           style: 'destructive',
           onPress: async () => {
             await AsyncStorage.removeItem('authToken');
@@ -87,21 +90,24 @@ export default function HomeScreen() {
       title: 'Practice Mode',
       subtitle: 'Perfect your skills',
       icon: 'game-controller',
-      color: '#4CAF50',
+      color: '#30D158',
+      gradient: ['#30D158', '#28A745'],
       onPress: () => router.push('/game/practice')
     },
     {
       title: 'Casual Game',
       subtitle: 'Play for fun with virtual coins',
       icon: 'happy',
-      color: '#2196F3',
+      color: '#007AFF',
+      gradient: ['#007AFF', '#0056CC'],
       onPress: () => router.push('/game/casual')
     },
     {
       title: 'Bitcoin Room',
       subtitle: 'Real money games',
       icon: 'logo-bitcoin',
-      color: '#FF9800',
+      color: '#FF9F0A',
+      gradient: ['#FF9F0A', '#FF8C00'],
       onPress: () => router.push('/game/bitcoin'),
       requiresKYC: true
     }
@@ -111,27 +117,38 @@ export default function HomeScreen() {
     {
       title: 'Profile',
       icon: 'person',
+      color: '#007AFF',
       onPress: () => router.push('/profile')
     },
     {
       title: 'Tournaments',
       icon: 'trophy',
+      color: '#FF9F0A',
       onPress: () => router.push('/tournaments')
     },
     {
       title: 'Leaderboard',
       icon: 'podium',
+      color: '#FF3B30',
       onPress: () => router.push('/leaderboard')
     },
     {
-      title: 'Payment Center',
+      title: 'Payment',
       icon: 'card',
+      color: '#30D158',
       onPress: () => router.push('/payment')
     },
     {
       title: 'AI Guide',
       icon: 'chatbubbles',
+      color: '#AF52DE',
       onPress: () => router.push('/ai-guide')
+    },
+    {
+      title: 'KYC',
+      icon: 'shield-checkmark',
+      color: '#FF6B35',
+      onPress: () => router.push('/kyc')
     }
   ];
 
@@ -150,93 +167,129 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
+      
+      {/* Background */}
+      <View style={styles.background} />
+      
       <ScrollView 
         contentContainerStyle={styles.scrollContainer}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.welcomeText}>Welcome back,</Text>
-            <Text style={styles.username}>{user.username}</Text>
+          <View style={styles.headerContent}>
+            <View>
+              <Text style={styles.greeting}>Welcome back,</Text>
+              <Text style={styles.username}>{user.username}</Text>
+            </View>
+            <TouchableOpacity onPress={handleLogout} style={styles.profileButton}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {user.username.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
-            <Ionicons name="log-out-outline" size={24} color="#fff" />
-          </TouchableOpacity>
         </View>
 
-        {/* Stats */}
+        {/* Stats Cards */}
         <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>${user.balance.toFixed(2)}</Text>
-            <Text style={styles.statLabel}>Balance</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{user.games_won}</Text>
-            <Text style={styles.statLabel}>Wins</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{winRate}%</Text>
-            <Text style={styles.statLabel}>Win Rate</Text>
-          </View>
-          <View style={styles.statItem}>
-            <Text style={[styles.statValue, user.kyc_verified ? styles.verified : styles.unverified]}>
-              {user.kyc_verified ? 'Verified' : 'Unverified'}
-            </Text>
-            <Text style={styles.statLabel}>KYC Status</Text>
-          </View>
+          <BlurView intensity={20} tint="dark" style={styles.statsCard}>
+            <View style={styles.statsGrid}>
+              <View style={styles.statItem}>
+                <View style={[styles.statIcon, { backgroundColor: '#30D158' }]}>
+                  <Ionicons name="wallet" size={20} color="#fff" />
+                </View>
+                <Text style={styles.statValue}>${user.balance.toFixed(2)}</Text>
+                <Text style={styles.statLabel}>Balance</Text>
+              </View>
+              
+              <View style={styles.statItem}>
+                <View style={[styles.statIcon, { backgroundColor: '#FF9F0A' }]}>
+                  <Ionicons name="trophy" size={20} color="#fff" />
+                </View>
+                <Text style={styles.statValue}>{user.games_won}</Text>
+                <Text style={styles.statLabel}>Wins</Text>
+              </View>
+              
+              <View style={styles.statItem}>
+                <View style={[styles.statIcon, { backgroundColor: '#007AFF' }]}>
+                  <Ionicons name="analytics" size={20} color="#fff" />
+                </View>
+                <Text style={styles.statValue}>{winRate}%</Text>
+                <Text style={styles.statLabel}>Win Rate</Text>
+              </View>
+              
+              <View style={styles.statItem}>
+                <View style={[styles.statIcon, { backgroundColor: user.kyc_verified ? '#30D158' : '#FF3B30' }]}>
+                  <Ionicons name={user.kyc_verified ? 'checkmark-circle' : 'close-circle'} size={20} color="#fff" />
+                </View>
+                <Text style={[styles.statValue, { fontSize: 14 }]}>
+                  {user.kyc_verified ? 'Verified' : 'Pending'}
+                </Text>
+                <Text style={styles.statLabel}>KYC Status</Text>
+              </View>
+            </View>
+          </BlurView>
         </View>
 
         {/* Game Modes */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Game Modes</Text>
-          {gameOptions.map((option, index) => (
-            <TouchableOpacity 
-              key={index} 
-              style={[styles.gameCard, { borderLeftColor: option.color }]}
-              onPress={() => {
-                if (option.requiresKYC && !user.kyc_verified) {
-                  Alert.alert(
-                    'KYC Required',
-                    'You need to complete KYC verification to play real money games.',
-                    [
-                      { text: 'Cancel', style: 'cancel' },
-                      { text: 'Verify Now', onPress: () => router.push('/kyc') }
-                    ]
-                  );
-                  return;
-                }
-                option.onPress();
-              }}
-            >
-              <View style={[styles.gameIcon, { backgroundColor: option.color }]}>
-                <Ionicons name={option.icon as any} size={24} color="#fff" />
-              </View>
-              <View style={styles.gameInfo}>
-                <Text style={styles.gameTitle}>{option.title}</Text>
-                <Text style={styles.gameSubtitle}>{option.subtitle}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color="#666" />
-            </TouchableOpacity>
-          ))}
+          <View style={styles.gameModesContainer}>
+            {gameOptions.map((option, index) => (
+              <TouchableOpacity 
+                key={index} 
+                style={styles.gameModeCard}
+                onPress={() => {
+                  if (option.requiresKYC && !user.kyc_verified) {
+                    Alert.alert(
+                      'KYC Required',
+                      'You need to complete KYC verification to play real money games.',
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        { text: 'Verify Now', onPress: () => router.push('/kyc') }
+                      ]
+                    );
+                    return;
+                  }
+                  option.onPress();
+                }}
+              >
+                <BlurView intensity={20} tint="dark" style={styles.gameModeContent}>
+                  <View style={[styles.gameModeIcon, { backgroundColor: option.color }]}>
+                    <Ionicons name={option.icon as any} size={28} color="#fff" />
+                  </View>
+                  <View style={styles.gameModeInfo}>
+                    <Text style={styles.gameModeTitle}>{option.title}</Text>
+                    <Text style={styles.gameModeSubtitle}>{option.subtitle}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color="#8E8E93" />
+                </BlurView>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
 
         {/* Quick Actions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.menuGrid}>
+          <View style={styles.quickActionsGrid}>
             {menuOptions.map((option, index) => (
               <TouchableOpacity 
                 key={index} 
-                style={styles.menuItem}
+                style={styles.quickActionCard}
                 onPress={option.onPress}
               >
-                <View style={styles.menuIcon}>
-                  <Ionicons name={option.icon as any} size={24} color="#00ff88" />
-                </View>
-                <Text style={styles.menuText}>{option.title}</Text>
+                <BlurView intensity={20} tint="dark" style={styles.quickActionContent}>
+                  <View style={[styles.quickActionIcon, { backgroundColor: option.color }]}>
+                    <Ionicons name={option.icon as any} size={24} color="#fff" />
+                  </View>
+                  <Text style={styles.quickActionText}>{option.title}</Text>
+                </BlurView>
               </TouchableOpacity>
             ))}
           </View>
@@ -249,10 +302,18 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0c0c0c',
+    backgroundColor: '#000',
+  },
+  background: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#1a1a2e',
   },
   scrollContainer: {
-    padding: 20,
+    paddingBottom: 32,
   },
   loadingContainer: {
     flex: 1,
@@ -261,120 +322,160 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: '#fff',
-    fontSize: 18,
+    fontSize: 17,
+    fontWeight: '500',
   },
   header: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 24,
+  },
+  headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
   },
-  welcomeText: {
-    color: '#666',
+  greeting: {
+    color: '#8E8E93',
     fontSize: 16,
+    fontWeight: '400',
   },
   username: {
     color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.5,
   },
-  logoutButton: {
-    padding: 8,
+  profileButton: {
+    padding: 4,
+  },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  avatarText: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '600',
   },
   statsContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 32,
+  },
+  statsCard: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  statsGrid: {
     flexDirection: 'row',
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
     padding: 20,
-    marginBottom: 24,
   },
   statItem: {
     flex: 1,
     alignItems: 'center',
   },
+  statIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   statValue: {
     color: '#fff',
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: '700',
     marginBottom: 4,
   },
   statLabel: {
-    color: '#666',
+    color: '#8E8E93',
     fontSize: 12,
-  },
-  verified: {
-    color: '#4CAF50',
-  },
-  unverified: {
-    color: '#FF5722',
+    fontWeight: '500',
   },
   section: {
-    marginBottom: 24,
+    paddingHorizontal: 20,
+    marginBottom: 32,
   },
   sectionTitle: {
     color: '#fff',
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '700',
     marginBottom: 16,
+    letterSpacing: -0.3,
   },
-  gameCard: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 12,
-    padding: 16,
+  gameModesContainer: {
+    gap: 12,
+  },
+  gameModeCard: {
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  gameModeContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    borderLeftWidth: 4,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
-  gameIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  gameModeIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
   },
-  gameInfo: {
+  gameModeInfo: {
     flex: 1,
   },
-  gameTitle: {
+  gameModeTitle: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 17,
+    fontWeight: '600',
     marginBottom: 4,
   },
-  gameSubtitle: {
-    color: '#666',
-    fontSize: 14,
+  gameModeSubtitle: {
+    color: '#8E8E93',
+    fontSize: 15,
+    fontWeight: '400',
   },
-  menuGrid: {
+  quickActionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    gap: 12,
   },
-  menuItem: {
-    width: '48%',
-    backgroundColor: '#1a1a1a',
-    borderRadius: 12,
-    padding: 20,
+  quickActionCard: {
+    width: (width - 52) / 2,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  quickActionContent: {
     alignItems: 'center',
-    marginBottom: 12,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
-  menuIcon: {
+  quickActionIcon: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#00ff88',
   },
-  menuText: {
+  quickActionText: {
     color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '600',
     textAlign: 'center',
   },
 });
