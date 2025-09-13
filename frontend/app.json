@@ -1,43 +1,78 @@
 {
   "expo": {
-    "name": "frontend",
-    "slug": "frontend",
+    "name": "MoneyBall Pool",
+    "slug": "moneyball-pool",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "frontend",
-    "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0a0a",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0a"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.moneyballpool.app",
+      "buildNumber": "1",
+      "associatedDomains": ["applinks:moneyballpool.app"],
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "NSCameraUsageDescription": "MoneyBall Pool needs camera access for KYC verification",
+        "NSPhotoLibraryUsageDescription": "MoneyBall Pool needs photo library access for profile pictures and KYC documents"
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#000"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0a0a"
       },
-      "edgeToEdgeEnabled": true
+      "package": "com.moneyballpool.app",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "your-project-id-here"
+      }
     },
     "plugins": [
       "expo-router",
       [
-        "expo-splash-screen",
+        "expo-linear-gradient",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#000"
+          "variant": "ios"
         }
       ],
-      "expo-font"
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow MoneyBall Pool to access your camera for KYC verification"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow MoneyBall Pool to access your photos for KYC documents"
+        }
+      ]
     ],
-    "experiments": {
-      "typedRoutes": true
+    "scheme": "moneyballpool",
+    "updates": {
+      "fallbackToCacheTimeout": 0
     }
   }
 }
