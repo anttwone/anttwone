@@ -100,12 +100,12 @@ export default function HomeScreen() {
       onPress: () => router.push('/game/lobby')
     },
     {
-      title: 'Practice Mode',
-      subtitle: 'Perfect your skills',
+      title: 'Professional Pool',
+      subtitle: '3D Tournament Quality',
       icon: 'game-controller',
       color: '#30D158',
       gradient: ['#30D158', '#28A745'],
-      onPress: () => router.push('/game/practice')
+      onPress: () => router.push('/game/professional-pool')
     },
     {
       title: 'Casual Game',
