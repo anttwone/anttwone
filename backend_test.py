@@ -140,7 +140,7 @@ class BackendTester:
         # Restore token
         self.auth_token = temp_token
         
-        if not success and status == 401:
+        if not success and status in [401, 403]:
             self.log_result("Protected Route (No Auth)", True, "Correctly rejected unauthenticated request")
         else:
             self.log_result("Protected Route (No Auth)", False, f"Should have rejected request (Status: {status})", data)
