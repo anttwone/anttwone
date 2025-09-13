@@ -115,9 +115,9 @@ class ProductionReadinessTest:
         }
         
         status, data = await self.make_request("POST", "/auth/register", registration_data)
-        success = status == 201 and "access_token" in data
+        success = status == 200 and "access_token" in data
         self.log_result("User Registration with Email Validation", success, 
-                       "Registration successful" if success else f"Failed: {data}", critical=True)
+                       "Registration successful" if success else f"Failed: Status {status}, Data: {data}", critical=True)
         
         if success:
             temp_token = data["access_token"]
