@@ -10,46 +10,14 @@ import {
   Text,
   ImageBackground
 } from 'react-native';
+import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
+import { OrbitControls, Text as Text3D, Box, Sphere, Plane, useTexture, Environment } from '@react-three/drei';
+import { Physics, useBox, useSphere, useConstraint, usePlane } from '@react-three/cannon';
+import * as THREE from 'three';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform } from 'react-native';
-
-// Conditionally import 3D components only for native platforms
-let Canvas, useFrame, useThree, extend;
-let OrbitControls, Text3D, Box, Sphere, Plane, useTexture, Environment;
-let Physics, useBox, useSphere, useConstraint, usePlane;
-let THREE;
-
-if (Platform.OS !== 'web') {
-  try {
-    const fiberModule = require('@react-three/fiber');
-    Canvas = fiberModule.Canvas;
-    useFrame = fiberModule.useFrame;
-    useThree = fiberModule.useThree;
-    extend = fiberModule.extend;
-    
-    const dreiModule = require('@react-three/drei');
-    OrbitControls = dreiModule.OrbitControls;
-    Text3D = dreiModule.Text;
-    Box = dreiModule.Box;
-    Sphere = dreiModule.Sphere;
-    Plane = dreiModule.Plane;
-    useTexture = dreiModule.useTexture;
-    Environment = dreiModule.Environment;
-    
-    const cannonModule = require('@react-three/cannon');
-    Physics = cannonModule.Physics;
-    useBox = cannonModule.useBox;
-    useSphere = cannonModule.useSphere;
-    useConstraint = cannonModule.useConstraint;
-    usePlane = cannonModule.usePlane;
-    
-    THREE = require('three');
-  } catch (error) {
-    console.log('3D libraries not available on this platform');
-  }
-}
 
 // Web-compatible BlurView component
 const BlurView = Platform.OS === 'web' 
