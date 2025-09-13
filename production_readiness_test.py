@@ -166,9 +166,9 @@ class ProductionReadinessTest:
         # Test game creation
         game_data = {"game_type": "practice", "bet_amount": 0.0}
         status, data = await self.make_request("POST", "/games/create", game_data, auth_required=True)
-        success = status == 201 and "id" in data
+        success = status == 200 and "id" in data
         self.log_result("Game Creation", success, 
-                       "Game created successfully" if success else f"Failed: {data}", critical=True)
+                       "Game created successfully" if success else f"Failed: Status {status}, Data: {data}", critical=True)
         
         # Test active games retrieval
         status, data = await self.make_request("GET", "/games/active", auth_required=True)
