@@ -413,7 +413,14 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Authentication Flow - Registration"
+    - "Authentication Flow - Login"
+    - "Password Recovery Flow"
+    - "Home Screen Dashboard"
+    - "Practice Mode Game"
+    - "AI Guide Chat System"
+    - "App Navigation and Routing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
