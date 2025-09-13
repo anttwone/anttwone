@@ -54,6 +54,13 @@ class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
+class SocialLoginRequest(BaseModel):
+    provider: str  # 'google' or 'apple'
+    id_token: str
+    email: str
+    name: Optional[str] = None
+    username: Optional[str] = None
+
 class User(BaseModel):
     id: str
     username: str
