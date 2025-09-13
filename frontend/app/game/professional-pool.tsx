@@ -87,60 +87,6 @@ if (Platform.OS !== 'web') {
     console.log('3D libraries not available:', error);
   }
 }
-import { Ionicons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
-
-// Dynamic loading of 3D libraries for native platforms
-if (Platform.OS !== 'web') {
-  try {
-    const fiber = require('@react-three/fiber');
-    Canvas = fiber.Canvas;
-    useFrame = fiber.useFrame;
-    useThree = fiber.useThree;
-    extend = fiber.extend;
-
-    const drei = require('@react-three/drei');
-    OrbitControls = drei.OrbitControls;
-    Text3D = drei.Text;
-    Box = drei.Box;
-    Sphere = drei.Sphere;
-    Plane = drei.Plane;
-    useTexture = drei.useTexture;
-    Environment = drei.Environment;
-
-    const cannon = require('@react-three/cannon');
-    Physics = cannon.Physics;
-    useBox = cannon.useBox;
-    useSphere = cannon.useSphere;
-    useConstraint = cannon.useConstraint;
-    usePlane = cannon.usePlane;
-
-    THREE = require('three');
-  } catch (error) {
-    console.log('3D libraries not available:', error);
-  }
-}
-
-// Conditionally import Haptics for native platforms only
-let Haptics;
-if (Platform.OS !== 'web') {
-  try {
-    Haptics = require('expo-haptics');
-  } catch (error) {
-    console.log('Haptics not available on this platform');
-    // Create a mock haptics object for web
-    Haptics = {
-      impactAsync: () => Promise.resolve(),
-      ImpactFeedbackStyle: { Heavy: 'heavy' }
-    };
-  }
-} else {
-  // Mock haptics for web
-  Haptics = {
-    impactAsync: () => Promise.resolve(),
-    ImpactFeedbackStyle: { Heavy: 'heavy' }
-  };
-}
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
