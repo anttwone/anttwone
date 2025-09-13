@@ -124,14 +124,6 @@ if (Platform.OS !== 'web') {
   }
 }
 
-// Web-compatible LinearGradient component
-const LinearGradient = Platform.OS === 'web'
-  ? ({ children, colors, style, ...props }: any) => (
-      <View style={[style, { backgroundColor: colors?.[0] || 'transparent' }]} {...props}>
-        {children}
-      </View>
-    )
-  : require('expo-linear-gradient').LinearGradient;
 // Conditionally import Haptics for native platforms only
 let Haptics;
 if (Platform.OS !== 'web') {
