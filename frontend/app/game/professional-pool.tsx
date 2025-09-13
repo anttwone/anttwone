@@ -764,4 +764,93 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
   },
+  // Web-specific styles
+  webGameContainer: {
+    flex: 1,
+  },
+  webPoolTable: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  webPoolImage: {
+    opacity: 0.6,
+  },
+  webGameOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  webGameContent: {
+    alignItems: 'center',
+    maxWidth: 400,
+  },
+  webGameTitle: {
+    color: '#fff',
+    fontSize: 32,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginTop: 20,
+    marginBottom: 12,
+  },
+  webGameSubtitle: {
+    color: '#8E8E93',
+    fontSize: 18,
+    textAlign: 'center',
+    marginBottom: 40,
+    lineHeight: 24,
+  },
+  webFeaturesList: {
+    alignItems: 'flex-start',
+    marginBottom: 40,
+  },
+  webFeature: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  webFeatureText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 12,
+  },
+  webActions: {
+    gap: 16,
+    alignItems: 'center',
+  },
+  webActionButton: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    minWidth: 200,
+  },
+  webActionGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+  },
+  webActionText: {
+    color: '#000',
+    fontSize: 16,
+    fontWeight: '700',
+    marginLeft: 8,
+  },
+  webActionAlt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  webActionAltText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
 });
