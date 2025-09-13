@@ -22,8 +22,13 @@
       "associatedDomains": ["applinks:moneyballpool.app"],
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "NSCameraUsageDescription": "MoneyBall Pool needs camera access for KYC verification",
-        "NSPhotoLibraryUsageDescription": "MoneyBall Pool needs photo library access for profile pictures and KYC documents"
+        "NSCameraUsageDescription": "MoneyBall Pool needs camera access for KYC verification and profile photos",
+        "NSPhotoLibraryUsageDescription": "MoneyBall Pool needs photo library access for profile pictures and KYC documents",
+        "NSMicrophoneUsageDescription": "MoneyBall Pool may need microphone access for video calls and voice features",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -37,7 +42,8 @@
         "android.permission.INTERNET",
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -46,7 +52,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "your-project-id-here"
+        "projectId": "your-eas-project-id-here"
       }
     },
     "plugins": [
@@ -54,7 +60,12 @@
     ],
     "scheme": "moneyballpool",
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 30000
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
     }
   }
 }
