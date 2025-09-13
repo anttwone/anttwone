@@ -428,3 +428,5 @@ test_plan:
 agent_communication:
     - agent: "testing"
       message: "Comprehensive backend API testing completed successfully. All 12 backend endpoints tested and working correctly. Minor fix applied: added root health check endpoint /api/. All core functionality including authentication, AI integration, database operations, game system, and payment system structure are working properly. Payment system correctly reports configuration needed for Stripe API key. Backend is production-ready."
+    - agent: "testing"
+      message: "Starting comprehensive frontend testing of MoneyBall Pool mobile app. Focus areas: 1) Authentication Flow (registration, login, password recovery), 2) Home Screen (iOS-style dashboard with BlurView), 3) Game Modes (Practice with fixed PanGestureHandler, Casual, Bitcoin Room), 4) Core Features (AI Guide, Payment, KYC, Profile, Leaderboard, Tournament), 5) UI/UX (modern iOS design, BlurView components), 6) Backend Integration. Testing mobile-first design with viewport 390x844."
