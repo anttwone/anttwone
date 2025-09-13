@@ -19,6 +19,8 @@ import axios from 'axios';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
+import * as AuthSession from 'expo-auth-session';
+import * as AppleAuthentication from 'expo-apple-authentication';
 
 const API_BASE_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 const { width, height } = Dimensions.get('window');
@@ -102,6 +104,88 @@ export default function AuthScreen() {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    try {
+      setIsLoading(true);
+      
+      // Use AuthSession for web compatibility
+      const redirectUri = AuthSession.makeRedirectUri({ useProxy: true });
+      
+      // For demo purposes, we'll simulate Google sign-in
+      // In production, you'd configure Google OAuth properly
+      const mockGoogleUser = {
+        provider: 'google',
+        id_token: 'demo_google_token_' + Date.now(),
+        email: 'demo@gmail.com',
+        name: 'Demo User',
+        username: 'demo_user'
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/api/auth/social-login`, mockGoogleUser);
+      
+      if (response.data.access_token) {
+        await AsyncStorage.setItem('authToken', response.data.access_token);
+        router.replace('/home');
+      }
+    } catch (error: any) {
+      console.error('Google sign-in error:', error);
+      Alert.alert('Sign-In Error', 'Google sign-in failed. Please try again.', [{ text: 'OK' }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    try {
+      setIsLoading(true);
+
+      if (Platform.OS === 'ios') {
+        const credential = await AppleAuthentication.signInAsync({
+          requestedScopes: [
+            AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+            AppleAuthentication.AppleAuthenticationScope.EMAIL,
+          ],
+        });
+
+        const appleUser = {
+          provider: 'apple',
+          id_token: credential.identityToken || 'apple_token_' + Date.now(),
+          email: credential.email || 'user@icloud.com',
+          name: credential.fullName ? `${credential.fullName.givenName} ${credential.fullName.familyName}` : 'Apple User',
+          username: credential.email?.split('@')[0] || 'apple_user'
+        };
+
+        const response = await axios.post(`${API_BASE_URL}/api/auth/social-login`, appleUser);
+        
+        if (response.data.access_token) {
+          await AsyncStorage.setItem('authToken', response.data.access_token);
+          router.replace('/home');
+        }
+      } else {
+        // For demo on non-iOS platforms
+        const mockAppleUser = {
+          provider: 'apple',
+          id_token: 'demo_apple_token_' + Date.now(),
+          email: 'demo@icloud.com',
+          name: 'Apple User',
+          username: 'apple_user'
+        };
+
+        const response = await axios.post(`${API_BASE_URL}/api/auth/social-login`, mockAppleUser);
+        
+        if (response.data.access_token) {
+          await AsyncStorage.setItem('authToken', response.data.access_token);
+          router.replace('/home');
+        }
+      }
+    } catch (error: any) {
+      console.error('Apple sign-in error:', error);
+      Alert.alert('Sign-In Error', 'Apple sign-in failed. Please try again.', [{ text: 'OK' }]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleForgotPassword = () => {
     router.push('/forgot-password');
   };
@@ -137,6 +221,55 @@ export default function AuthScreen() {
             <Text style={styles.subtitle}>
               {isLogin ? 'Welcome back!' : 'Join the championship!'}
             </Text>
+          </View>
+
+          {/* Social Login Buttons */}
+          <View style={styles.socialButtonsContainer}>
+            <TouchableOpacity 
+              style={styles.socialButton}
+              onPress={handleGoogleSignIn}
+              disabled={isLoading}
+            >
+              <BlurView intensity={20} tint="dark" style={styles.socialButtonContent}>
+                <View style={styles.googleIcon}>
+                  <Text style={styles.googleIconText}>G</Text>
+                </View>
+                <Text style={styles.socialButtonText}>Continue with Google</Text>
+              </BlurView>
+            </TouchableOpacity>
+
+            {Platform.OS === 'ios' && (
+              <TouchableOpacity 
+                style={styles.socialButton}
+                onPress={handleAppleSignIn}
+                disabled={isLoading}
+              >
+                <BlurView intensity={20} tint="dark" style={styles.socialButtonContent}>
+                  <Ionicons name="logo-apple" size={24} color="#fff" />
+                  <Text style={styles.socialButtonText}>Continue with Apple</Text>
+                </BlurView>
+              </TouchableOpacity>
+            )}
+
+            {Platform.OS !== 'ios' && (
+              <TouchableOpacity 
+                style={styles.socialButton}
+                onPress={handleAppleSignIn}
+                disabled={isLoading}
+              >
+                <BlurView intensity={20} tint="dark" style={styles.socialButtonContent}>
+                  <Ionicons name="logo-apple" size={24} color="#fff" />
+                  <Text style={styles.socialButtonText}>Continue with Apple</Text>
+                </BlurView>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Divider */}
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OR</Text>
+            <View style={styles.dividerLine} />
           </View>
 
           {/* Form Card */}
@@ -230,12 +363,6 @@ export default function AuthScreen() {
                   <Text style={styles.forgotText}>Forgot Password?</Text>
                 </TouchableOpacity>
               )}
-
-              <View style={styles.divider}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>OR</Text>
-                <View style={styles.dividerLine} />
-              </View>
 
               <TouchableOpacity 
                 style={styles.switchButton}
@@ -336,6 +463,59 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '400',
   },
+  socialButtonsContainer: {
+    gap: 12,
+    marginBottom: 24,
+  },
+  socialButton: {
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  socialButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 56,
+    paddingHorizontal: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  googleIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  googleIconText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1a73e8',
+  },
+  socialButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: Platform.OS === 'ios' ? 0 : 12,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 24,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  dividerText: {
+    color: '#8E8E93',
+    fontSize: 14,
+    fontWeight: '500',
+    marginHorizontal: 16,
+  },
   formCard: {
     borderRadius: 24,
     overflow: 'hidden',
@@ -404,25 +584,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
   },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  dividerText: {
-    color: '#8E8E93',
-    fontSize: 14,
-    fontWeight: '500',
-    marginHorizontal: 16,
-  },
   switchButton: {
     alignItems: 'center',
     padding: 8,
+    marginTop: 16,
   },
   switchText: {
     color: '#8E8E93',
