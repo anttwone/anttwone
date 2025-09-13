@@ -155,55 +155,52 @@ interface BallProps {
   isStripe?: boolean;
 }
 
-// Only define 3D components when available
-const ProfessionalBall: React.FC<BallProps> = Platform.OS !== 'web' && useSphere 
-  ? ({ position, number, isStripe = false }) => {
-      const [ref, api] = useSphere(() => ({
-        mass: 1,
-        position,
-        material: {
-          restitution: 0.9,
-          friction: 0.1,
-        },
-      }));
+const ProfessionalBall: React.FC<BallProps> = ({ position, number, isStripe = false }) => {
+  const [ref, api] = useSphere(() => ({
+    mass: 1,
+    position,
+    material: {
+      restitution: 0.9,
+      friction: 0.1,
+    },
+  }));
 
-      const ballColor = BALL_COLORS[number] || '#FFFFFF';
+  const ballColor = BALL_COLORS[number] || '#FFFFFF';
 
-      return (
-        <mesh ref={ref} castShadow receiveShadow>
-          <sphereGeometry args={[BALL_RADIUS, 32, 32]} />
-          <meshPhysicalMaterial
-            color={ballColor}
-            metalness={0.1}
-            roughness={0.2}
-            clearcoat={1}
-            clearcoatRoughness={0.1}
-            reflectivity={0.8}
+  return (
+    <mesh ref={ref} castShadow receiveShadow>
+      <sphereGeometry args={[BALL_RADIUS, 32, 32]} />
+      <meshPhysicalMaterial
+        color={ballColor}
+        metalness={0.1}
+        roughness={0.2}
+        clearcoat={1}
+        clearcoatRoughness={0.1}
+        reflectivity={0.8}
+      />
+      {number !== 0 && (
+        <mesh position={[0, 0, BALL_RADIUS + 0.001]}>
+          <circleGeometry args={[BALL_RADIUS * 0.4]} />
+          <meshBasicMaterial color="#FFFFFF" />
+          <Text3D
+            text={number.toString()}
+            fontSize={BALL_RADIUS * 0.5}
+            color="#000000"
+            anchorX="center"
+            anchorY="middle"
+            position={[0, 0, 0.001]}
           />
-          {number !== 0 && (
-            <mesh position={[0, 0, BALL_RADIUS + 0.001]}>
-              <circleGeometry args={[BALL_RADIUS * 0.4]} />
-              <meshBasicMaterial color="#FFFFFF" />
-              <Text3D
-                text={number.toString()}
-                fontSize={BALL_RADIUS * 0.5}
-                color="#000000"
-                anchorX="center"
-                anchorY="middle"
-                position={[0, 0, 0.001]}
-              />
-            </mesh>
-          )}
-          {isStripe && (
-            <mesh rotation={[0, 0, Math.PI / 4]}>
-              <ringGeometry args={[BALL_RADIUS * 0.6, BALL_RADIUS * 0.8]} />
-              <meshBasicMaterial color="#FFFFFF" />
-            </mesh>
-          )}
         </mesh>
-      );
-    }
-  : () => null;
+      )}
+      {isStripe && (
+        <mesh rotation={[0, 0, Math.PI / 4]}>
+          <ringGeometry args={[BALL_RADIUS * 0.6, BALL_RADIUS * 0.8]} />
+          <meshBasicMaterial color="#FFFFFF" />
+        </mesh>
+      )}
+    </mesh>
+  );
+};
 
 const ProfessionalTable: React.FC = Platform.OS !== 'web' && useBox
   ? () => {
