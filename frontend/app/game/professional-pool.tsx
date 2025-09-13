@@ -219,6 +219,9 @@ interface BallProps {
 }
 
 const ProfessionalBall: React.FC<BallProps> = ({ position, number, isStripe = false }) => {
+  // Return null if 3D libraries are not available
+  if (!useSphere) return null;
+
   const [ref, api] = useSphere(() => ({
     mass: 1,
     position,
