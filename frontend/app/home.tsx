@@ -92,12 +92,12 @@ export default function HomeScreen() {
 
   const gameOptions = [
     {
-      title: 'Game Lobby',
-      subtitle: 'Professional tournaments & rooms',
-      icon: 'basketball',
+      title: 'Tournament Lobby',
+      subtitle: 'World-class tournaments & prizes',
+      icon: 'trophy',
       color: '#FF6B35',
       gradient: ['#FF6B35', '#FF4500'],
-      onPress: () => router.push('/game/lobby')
+      onPress: () => router.push('/game/tournament-lobby')
     },
     {
       title: 'Professional Pool',
