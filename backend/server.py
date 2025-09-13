@@ -274,6 +274,56 @@ async def reset_password(reset_data: PasswordReset):
     
     return {"message": "Password reset successful"}
 
+@api_router.post("/auth/social-login", response_model=Token)
+async def social_login(social_data: SocialLoginRequest):
+    try:
+        # Check if user exists with this email
+        existing_user = await db.users.find_one({"email": social_data.email})
+        
+        if existing_user:
+            # User exists, log them in
+            user_id = existing_user["_id"]
+        else:
+            # Create new user from social login
+            user_id = str(uuid.uuid4())
+            username = social_data.username or social_data.email.split("@")[0]
+            
+            # Ensure unique username
+            counter = 1
+            original_username = username
+            while await db.users.find_one({"username": username}):
+                username = f"{original_username}{counter}"
+                counter += 1
+            
+            new_user = {
+                "_id": user_id,
+                "username": username,
+                "email": social_data.email,
+                "full_name": social_data.name or "",
+                "hashed_password": "",  # No password for social login
+                "balance": 0.0,
+                "total_games": 0,
+                "games_won": 0,
+                "created_at": datetime.utcnow(),
+                "kyc_verified": False,
+                "auth_provider": social_data.provider,
+                "social_id": social_data.id_token[:50]  # Store first 50 chars as identifier
+            }
+            
+            await db.users.insert_one(new_user)
+        
+        # Create access token
+        access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        access_token = create_access_token(
+            data={"sub": user_id}, expires_delta=access_token_expires
+        )
+        
+        return {"access_token": access_token, "token_type": "bearer"}
+        
+    except Exception as e:
+        logging.error(f"Social login error: {e}")
+        raise HTTPException(status_code=400, detail="Social login failed")
+
 @api_router.get("/auth/me", response_model=User)
 async def get_current_user_info(current_user: dict = Depends(get_current_user)):
     return User(
