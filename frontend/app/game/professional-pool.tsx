@@ -8,8 +8,31 @@ import {
   PanResponder,
   Animated,
   Text,
-  ImageBackground
+  ImageBackground,
+  Platform
 } from 'react-native';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
+
+// Web-compatible BlurView component
+const BlurView = Platform.OS === 'web' 
+  ? ({ children, style, ...props }: any) => (
+      <View style={[style, { backgroundColor: 'rgba(0, 0, 0, 0.8)' }]} {...props}>
+        {children}
+      </View>
+    )
+  : require('expo-blur').BlurView;
+
+// Web-compatible LinearGradient component
+const LinearGradient = Platform.OS === 'web'
+  ? ({ children, colors, style, ...props }: any) => (
+      <View style={[style, { backgroundColor: colors?.[0] || 'transparent' }]} {...props}>
+        {children}
+      </View>
+    )
+  : require('expo-linear-gradient').LinearGradient;
+
 // Dynamic imports for 3D libraries - only on native platforms
 let Canvas, useFrame, useThree, extend;
 let OrbitControls, Text3D, Box, Sphere, Plane, useTexture, Environment;
@@ -46,8 +69,6 @@ if (Platform.OS !== 'web') {
     console.log('3D libraries not available:', error);
   }
 }
-import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { Platform } from 'react-native';
 
