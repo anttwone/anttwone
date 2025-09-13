@@ -237,6 +237,18 @@ backend:
           agent: "testing"
           comment: "Leaderboard endpoint /api/leaderboard working correctly. Returns user rankings based on games won with proper win rate calculations."
 
+  - task: "Web Compatibility for 3D Pool Game"
+    implemented: true
+    working: false
+    file: "frontend/app/game/professional-pool.tsx"
+    stuck_count: 3
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "main"
+          comment: "Successfully implemented platform-specific 3D library loading, Metro resolver configuration, and WebPoolGame fallback component. However, web version still shows loading spinner due to persistent 'Cannot use import.meta outside a module' errors from Three.js dependencies that Metro continues to bundle despite aliasing attempts."
+
 frontend:
   - task: "Authentication Flow - Registration"
     implemented: true
