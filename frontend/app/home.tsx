@@ -87,6 +87,14 @@ export default function HomeScreen() {
 
   const gameOptions = [
     {
+      title: 'Game Lobby',
+      subtitle: 'Professional tournaments & rooms',
+      icon: 'basketball',
+      color: '#FF6B35',
+      gradient: ['#FF6B35', '#FF4500'],
+      onPress: () => router.push('/game/lobby')
+    },
+    {
       title: 'Practice Mode',
       subtitle: 'Perfect your skills',
       icon: 'game-controller',
