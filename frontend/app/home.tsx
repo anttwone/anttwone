@@ -62,12 +62,21 @@ export default function HomeScreen() {
       console.log('Using token:', token.substring(0, 20) + '...');
       
       const response = await axios.get(apiUrl, {
-        headers: { Authorization: `Bearer ${token}` },
-        timeout: 10000 // 10 second timeout
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        timeout: 15000 // 15 second timeout
       });
 
       console.log('User data fetched successfully:', response.data);
-      setUser(response.data);
+      if (response.data) {
+        setUser(response.data);
+      } else {
+        console.log('No user data received, redirecting to auth');
+        await AsyncStorage.removeItem('authToken');
+        router.replace('/auth');
+      }
     } catch (error: any) {
       console.error('Error fetching user data:', error);
       
@@ -78,11 +87,33 @@ export default function HomeScreen() {
         return;
       }
       
-      // If it's a network error or 401/403, redirect to auth
-      if (!error.response || error.response?.status === 401 || error.response?.status === 403) {
+      // Network error
+      if (!error.response) {
+        console.log('Network error - no response received');
+        Alert.alert('Network Error', 'Unable to reach server. Please check your connection.');
+        return;
+      }
+      
+      // Authentication errors
+      if (error.response?.status === 401 || error.response?.status === 403) {
         console.log('Authentication error, clearing token and redirecting');
         await AsyncStorage.removeItem('authToken');
         router.replace('/auth');
+        return;
+      }
+      
+      // Token validation errors
+      if (error.response?.status === 422) {
+        console.log('Token validation error, clearing token');
+        await AsyncStorage.removeItem('authToken');
+        router.replace('/auth');
+        return;
+      }
+      
+      // Server errors
+      if (error.response?.status >= 500) {
+        console.log('Server error:', error.response.status);
+        Alert.alert('Server Error', 'Server is currently unavailable. Please try again later.');
         return;
       }
       
