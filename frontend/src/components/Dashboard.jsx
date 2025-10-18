@@ -348,9 +348,26 @@ const Dashboard = () => {
                 </div>
                 <button
                   className="btn-secondary"
-                  onClick={() => {
-                    navigator.clipboard.writeText(stats.affiliate_code);
-                    toast.success('Code copied!');
+                  onClick={async () => {
+                    try {
+                      if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(stats.affiliate_code);
+                        toast.success('Code copied!');
+                      } else {
+                        // Fallback for browsers without clipboard API
+                        const textArea = document.createElement('textarea');
+                        textArea.value = stats.affiliate_code;
+                        textArea.style.position = 'fixed';
+                        textArea.style.left = '-999999px';
+                        document.body.appendChild(textArea);
+                        textArea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        toast.success('Code copied!');
+                      }
+                    } catch (error) {
+                      toast.info(`Your code: ${stats.affiliate_code}`);
+                    }
                   }}
                   data-testid="copy-code-btn"
                 >
